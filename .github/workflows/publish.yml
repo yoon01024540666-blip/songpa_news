@@ -46,9 +46,27 @@ jobs:
 
       - name: Cloudflare Pages 배포
         if: steps.gen.outputs.skip != '1'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          preCommands: npx wrangler pages project create ${{ vars.CF_PROJECT || 'songpa-brief' }} --production-branch=main || true
-          command: pages deploy site --project-name=${{ vars.CF_PROJECT || 'songpa-brief' }} --branch=main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PROJECT: ${{ vars.CF_PROJECT || 'songpa-brief' }}
+        run: |
+          set -o pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::시크릿 CLOUDFLARE_API_TOKEN 이 비어 있습니다 (이름 철자 확인)"; exit 1; fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::시크릿 CLOUDFLARE_ACCOUNT_ID 가 비어 있습니다 (이름 철자 확인)"; exit 1; fi
+          W="npx --yes wrangler@4"
+          if ! $W pages project list > projects.txt 2>&1; then
+            cat projects.txt
+            echo "::error::Cloudflare 인증 실패 — 토큰 권한(Account · Cloudflare Pages · Edit)과 계정 ID(32자리)를 확인하세요"
+            exit 1
+          fi
+          if ! grep -qw -- "$CF_PROJECT" projects.txt; then
+            echo "Pages 프로젝트 $CF_PROJECT 생성"
+            if ! $W pages project create "$CF_PROJECT" --production-branch=main 2>&1 | tee create.txt; then
+              echo "::error::프로젝트 생성 실패 — 이름이 이미 쓰이고 있으면 저장소 Variables 에 CF_PROJECT 를 다른 이름으로 지정하세요"
+              exit 1
+            fi
+          fi
+          $W pages deploy site --project-name="$CF_PROJECT" --branch=main --commit-dirty=true 2>&1 | tee deploy.txt
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.txt | tail -1)
+          echo "::notice::배포 완료 → ${URL:-https://$CF_PROJECT.pages.dev}"
