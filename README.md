@@ -33,7 +33,7 @@ python generate.py       # → out/오늘날짜.html
 `.github/workflows/publish.yml` 이 월~금 07:10 · 08:10 · 09:10(한국시간)에 실행됩니다.
 - 07·08시 시도: 한성 브리핑 오늘자가 올라와 있을 때만 발행, 없으면 건너뜀
 - 09시 시도: 한성이 아직 없으면 경향·한경 RSS로 대체해서라도 발행
-- 결과는 Cloudflare Pages 고정 주소(`https://songpa-brief.pages.dev`)에 덮어쓰기
+- 결과는 Cloudflare Pages 고정 주소(`https://songpa-brief.pro`, 예비 `https://songpa-brief.pages.dev`)에 덮어쓰기
 - GitHub 예약 실행은 몇 분~수십 분 늦게 시작될 수 있습니다
 
 ### 처음 한 번 설정 (저장소 Settings → Secrets and variables → Actions)

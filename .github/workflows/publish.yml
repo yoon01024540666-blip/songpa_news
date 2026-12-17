@@ -34,7 +34,7 @@ jobs:
         env:
           OPINET_API_KEY: ${{ secrets.OPINET_API_KEY }}
           KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
-          OG_URL: ${{ vars.SITE_URL }}
+          OG_URL: ${{ vars.SITE_URL || 'https://songpa-brief.pro/' }}
         run: |
           H=$(TZ=Asia/Seoul date +%H)
           ARGS="--out site/index.html"
