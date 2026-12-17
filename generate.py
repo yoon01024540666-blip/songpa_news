@@ -307,6 +307,87 @@ def build_news(now: dt.datetime, k: int, use_llm: bool) -> list[dict]:
     return picked
 
 
+# ─────────────────────────── 2-B. 자동차·정비 뉴스 (Google 뉴스 검색 RSS) ───────────────────────────
+AUTO_QUERIES = [
+    "정비업계 OR 정비업체 OR 정비공임 OR 정비요금 OR 카센터",
+    "자동차보험 정비 OR 자동차보험료 OR 수리비 OR 보험 수리",
+    "자동차관리법 OR 자동차검사 OR 자동차 부품 가격 OR 애프터마켓",
+    "전기차 정비 OR 전기차 수리 OR 배터리 수리 OR 하이브리드 정비",
+]
+AUTO_W = {
+    6: ["정비업", "정비공임", "정비요금", "공임", "카센터", "정비업체", "정비소", "애프터마켓", "출장정비"],
+    4: ["자동차보험", "보험료", "수리비", "부품", "자동차관리법", "자동차검사", "정비"],
+    2: ["전기차", "하이브리드", "배터리", "국토부", "국토교통부", "금융위", "손보", "보험사", "단속", "과태료"],
+}
+AUTO_BAD = re.compile(r"기능사|자격증 취득|직업전문학교|고등학교|학생|업무협약|MOU|협약 체결|사회공헌|봉사|기부|"
+                      r"포토|화보|영상|중학생|황당|충격|경악|페라리|람보르기니|슈퍼카|연예|배우|가수")
+GN = "https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q="
+
+
+def _norm(t: str) -> str:
+    return re.sub(r"[^가-힣A-Za-z0-9]", "", t)
+
+
+def _similar(a: str, b: str) -> bool:
+    """제목 글자 2-gram 겹침으로 같은 사건인지 판단"""
+    ga = {a[i:i + 2] for i in range(len(a) - 1)}
+    gb = {b[i:i + 2] for i in range(len(b) - 1)}
+    return bool(ga and gb) and len(ga & gb) / min(len(ga), len(gb)) >= 0.45
+
+
+def ago(t: dt.datetime, now: dt.datetime) -> str:
+    h = int((now - t).total_seconds() // 3600)
+    return "방금" if h < 1 else (f"{h}시간 전" if h < 24 else f"{h // 24}일 전")
+
+
+def build_auto_news(now: dt.datetime, k: int = 3, hours: int = 48) -> list[dict]:
+    raw = []
+    for q in AUTO_QUERIES:
+        try:
+            soup = BeautifulSoup(get(GN + quote(q + " when:2d")).content, "xml")
+        except Exception as e:
+            log.warning("구글뉴스 실패 (%s): %s", q[:12], e)
+            continue
+        for it in soup.find_all("item"):
+            src = clean(it.source.text) if it.source else ""
+            title = clean(it.title.text)
+            if src and title.endswith(" - " + src):
+                title = title[: -len(src) - 3].strip()
+            try:
+                t = email.utils.parsedate_to_datetime(it.pubDate.text)
+            except Exception:
+                continue
+            if now - t > dt.timedelta(hours=hours) or not title:
+                continue
+            raw.append({"title": title, "source": src, "url": clean(it.link.text), "t": t})
+        time.sleep(0.5)
+    # 같은 사건끼리 묶기 → 여러 언론이 다룬 이슈일수록 가산점
+    clusters: list[list[dict]] = []
+    for r in sorted(raw, key=lambda x: x["t"], reverse=True):
+        n = _norm(r["title"])
+        for c in clusters:
+            if _similar(n, _norm(c[0]["title"])):
+                if all(x["source"] != r["source"] for x in c):
+                    c.append(r)
+                break
+        else:
+            clusters.append([r])
+    scored = []
+    for c in clusters:
+        head = c[0]
+        txt = " ".join(x["title"] for x in c)
+        sc = sum(w for w, ks in AUTO_W.items() for kw in ks if kw in txt)
+        sc += min(len(c) - 1, 4) * 3  # 여러 매체 보도
+        if AUTO_BAD.search(head["title"]):
+            sc -= 20
+        if sc > 0:
+            scored.append((sc, head["t"], {**head, "outlets": len(c), "when": ago(head["t"], now)}))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    out = [x[2] for x in scored[:k]]
+    log.info("자동차·정비 뉴스 후보 %d건(묶음 %d) → %d건", len(raw), len(clusters), len(out))
+    return out
+
+
 # ─────────────────────────── 3. 리콜·무상수리 (car.go.kr) ───────────────────────────
 CAR = "https://www.car.go.kr"
 ID_RE = re.compile(r"detailView\('(\d+)'")
@@ -627,7 +708,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="YYYYMMDD (기본: 오늘)")
     ap.add_argument("--no-llm", action="store_true")
-    ap.add_argument("--news", type=int, default=5)
+    ap.add_argument("--news", type=int, default=2, help="일반 뉴스(한성) 건수")
+    ap.add_argument("--auto-news", type=int, default=3, help="자동차·정비 뉴스 건수")
     ap.add_argument("--recalls", type=int, default=3)
     ap.add_argument("--out", help="출력 파일 경로")
     ap.add_argument("--require-hansung", action="store_true",
@@ -657,6 +739,7 @@ def main() -> int:
     if not news:
         log.info("RSS 직접 수집으로 뉴스 구성")
         news = build_news(now, args.news, use_llm)
+    auto_news = build_auto_news(now, args.auto_news)
     recalls = build_recalls(today, args.recalls)
     oil = build_oil(today)
     weather = build_weather(now)
@@ -676,7 +759,7 @@ def main() -> int:
         "og_title": f"카포스 송파 모닝 브리핑 · {today.month}월 {today.day}일({weekday})",
         "og_description": tip, "og_url": cfg("OG_URL"), "og_image": cfg("OG_IMAGE"),
         "logo_src": data_uri(logo),
-        "news": news, "recalls": recalls, "oil": oil, "weather": weather,
+        "news": news, "auto_news": auto_news, "recalls": recalls, "oil": oil, "weather": weather,
         "groupbuys": groupbuys, "notices": notices,
         "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
         "apply_url_json": json.dumps(apply_url or None),
@@ -687,7 +770,7 @@ def main() -> int:
     out = Path(args.out) if args.out else ROOT / "out" / f"{today:%Y%m%d}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(ctx), encoding="utf-8")
-    log.info("완료 → %s (뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 유가 %s · 날씨 %s)", out, len(news), len(recalls),
+    log.info("완료 → %s (자동차뉴스 %d · 뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 유가 %s · 날씨 %s)", out, len(auto_news), len(news), len(recalls),
              len(notices), len(groupbuys), "O" if oil else "X", "O" if weather else "X")
     return 0
 

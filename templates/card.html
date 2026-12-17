@@ -113,6 +113,13 @@ details[open] .chev{transform:rotate(180deg)}
 .nr .no{font-size:16px;font-weight:600;color:var(--dim)}
 .nr b{font-size:15px;font-weight:600;line-height:1.5;color:#E5E5EA}
 
+/* 자동차·정비 뉴스 */
+.sub{margin-bottom:10px;font-size:13px;font-weight:700;color:var(--blue)}
+.ar{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px;color:inherit}
+.ar b{font-size:16px;font-weight:600;line-height:1.45;color:#F2F2F2}
+.ar span{font-size:12px;color:var(--dim)}
+.sec .sub+.feat{border-top:1px solid var(--line)}
+
 /* 쇼핑몰 */
 .mall{margin-top:48px;background:var(--blue);padding:28px 24px;display:flex;flex-direction:column;gap:8px}
 .mall>span{font-size:13px;font-weight:700;letter-spacing:.18em;color:#04313F}
@@ -235,6 +242,15 @@ details[open] .chev{transform:rotate(180deg)}
 
 <section class="sec" aria-labelledby="h-news">
   <div class="sh"><span class="no cd">03</span><div><span class="cd">NEWS</span><h2 id="h-news">뉴스</h2></div></div>
+  <div class="sub">자동차 · 정비</div>
+  <div class="list">
+  {% for n in auto_news %}
+    <a class="ar" href="{{ n.url }}" target="_blank" rel="noopener"><b>{{ n.title }}</b><span>{{ n.source }} · {{ n.when }}{% if n.outlets > 1 %} · {{ n.outlets }}개 매체 보도{% endif %}</span></a>
+  {% else %}
+    <p class="empty">최근 이틀간 눈에 띄는 정비업계 소식이 없습니다.</p>
+  {% endfor %}
+  </div>
+  <div class="sub" style="margin-top:28px">오늘의 주요 뉴스</div>
   {% if news %}
   {% set f = news[0] %}
   <div class="feat">
