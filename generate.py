@@ -704,6 +704,15 @@ def render(ctx: dict) -> str:
     return env.get_template("card.html").render(**ctx)
 
 
+class _Collect(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.items = []
+
+    def emit(self, record):
+        self.items.append(record.getMessage()[:300])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="YYYYMMDD (기본: 오늘)")
@@ -719,6 +728,9 @@ def main() -> int:
 
     load_env(ROOT / ".env")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    warn = _Collect()
+    logging.getLogger().addHandler(warn)
+    started = dt.datetime.now(KST)
 
     now = dt.datetime.now(KST)
     if args.date:
@@ -770,6 +782,18 @@ def main() -> int:
     out = Path(args.out) if args.out else ROOT / "out" / f"{today:%Y%m%d}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(ctx), encoding="utf-8")
+    status = {
+        "generated_at": dt.datetime.now(KST).isoformat(timespec="seconds"),
+        "elapsed_sec": round((dt.datetime.now(KST) - started).total_seconds(), 1),
+        "date": today.isoformat(), "issue_no": ctx["issue_no"],
+        "news_source": "hansung" if news and "hansung" in (news[0].get("url") or "") else ("rss" if news else "none"),
+        "counts": {"auto_news": len(auto_news), "news": len(news), "recalls": len(recalls),
+                   "notices": len(notices), "groupbuys": len(groupbuys)},
+        "oil": bool(oil), "weather": bool(weather),
+        "runner": os.environ.get("RUNNER_NAME") or "local",
+        "warnings": warn.items[-30:],
+    }
+    (out.parent / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     log.info("완료 → %s (자동차뉴스 %d · 뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 유가 %s · 날씨 %s)", out, len(auto_news), len(news), len(recalls),
              len(notices), len(groupbuys), "O" if oil else "X", "O" if weather else "X")
     return 0
