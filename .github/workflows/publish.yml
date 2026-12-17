@@ -1,0 +1,54 @@
+name: 모닝 브리핑 발행
+
+on:
+  schedule:
+    # GitHub 예약은 UTC 기준. 한국시간 월~금 07:10 · 08:10 · 09:10 세 번 시도
+    - cron: "10 22 * * 0-4"   # KST 07:10 (월~금)
+    - cron: "10 23 * * 0-4"   # KST 08:10
+    - cron: "10 0 * * 1-5"    # KST 09:10 (마지막 시도: 한성 미발행이면 RSS로 발행)
+  workflow_dispatch: {}       # Actions 탭에서 수동 실행
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 카드뉴스 생성
+        id: gen
+        env:
+          OPINET_API_KEY: ${{ secrets.OPINET_API_KEY }}
+          KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
+          OG_URL: ${{ vars.SITE_URL }}
+        run: |
+          H=$(TZ=Asia/Seoul date +%H)
+          ARGS="--out site/index.html"
+          # 9시 전 예약 실행은 한성 브리핑 오늘자가 있을 때만 발행 (없으면 다음 시도로 넘김)
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" -lt 9 ]; then ARGS="$ARGS --require-hansung"; fi
+          set +e
+          python generate.py $ARGS
+          rc=$?
+          set -e
+          if [ $rc -eq 3 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit $rc
+
+      - name: Cloudflare Pages 배포
+        if: steps.gen.outputs.skip != '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          preCommands: npx wrangler pages project create ${{ vars.CF_PROJECT || 'songpa-brief' }} --production-branch=main || true
+          command: pages deploy site --project-name=${{ vars.CF_PROJECT || 'songpa-brief' }} --branch=main --commit-dirty=true

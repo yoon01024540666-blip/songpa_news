@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0B">
+<title>{{ org }} 모닝 브리핑 {{ d.mmdd }}({{ d.wd_ko }})</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{{ og_site_name }}">
+<meta property="og:title" content="{{ og_title }}">
+<meta property="og:description" content="{{ og_description }}">
+{% if og_url %}<meta property="og:url" content="{{ og_url }}">{% endif %}
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+{{ extra_head|safe }}
+<style>
+:root{--bg:#0A0A0B;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;--orange:#FF7A1A;
+  --l-bg:#EDF4F7;--l-line:#CFDDE4;--l-ink:#0A0A0B;--l-body:#3A3A3F;--l-blue:#006E8C;--l-num:#0083A8;--l-orange:#C2410C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.cd{font-family:'Barlow Condensed','Pretendard Variable',sans-serif}
+a{color:var(--blue);text-decoration:none}
+button{font-family:inherit}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.chev{transition:transform .15s}
+
+/* 헤더 */
+.top{padding:22px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.top img{width:88px;height:auto;display:block}
+.top .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
+.top .meta span{font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--sub)}
+.top .meta span+span{letter-spacing:.12em;color:#5E5E64}
+.hero{padding:30px 24px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.living{flex:none;width:156px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.lv{display:flex;gap:5px;align-items:flex-start}
+.lv svg{flex:none;margin-top:1px}
+.lv div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lv small{font-size:11px;font-weight:600;color:var(--sub)}
+.lv b{font-size:24px;font-weight:600;line-height:1;color:#fff;white-space:nowrap}
+.lv b.na{color:#5E5E64}
+.lv b.t{font-size:21px;letter-spacing:-.01em}.lv b.t i{font-style:normal;color:#6E6E73;margin:0 1px}
+.date{display:flex;align-items:flex-end;gap:8px}
+.date .dd{font-size:96px;font-weight:600;line-height:.82;letter-spacing:-.02em;color:#fff}
+.date .wd{display:flex;flex-direction:column;gap:2px;padding-bottom:2px}
+.date .wd b{font-size:22px;font-weight:700;letter-spacing:.06em;line-height:1;color:var(--blue)}
+.date .wd span{font-size:15px;font-weight:500;letter-spacing:.06em;line-height:1;color:var(--sub)}
+
+/* 공동구매 현황 */
+.gb{padding:24px 24px 0;display:flex;flex-direction:column;gap:10px}
+.gb-h{display:flex;justify-content:space-between;align-items:baseline}
+.gb-h .t{display:flex;align-items:baseline;gap:8px}
+.gb-h .t span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
+.gb-h .t b{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.gb-h .n{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--sub)}
+.hs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.hs::-webkit-scrollbar{display:none}
+.gbi{flex:none;width:100%;padding:0;text-align:left;color:inherit;cursor:pointer;background:transparent;border:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:7px}
+.gbi .r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gbi .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;line-height:1.3;color:#fff}
+.gbi .pc{flex:none;font-size:17px;font-weight:700;line-height:1}
+.bar{display:block;height:4px;background:var(--line)}
+.bar i{display:block;height:100%}
+.gbi .r3{font-size:12px;line-height:1.2;color:var(--sub)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:-2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#3A3A3F}
+.dots i.on{background:#fff}
+
+/* 섹션 공통 */
+.sec{padding:40px 24px 0;display:flex;flex-direction:column}
+.sh{margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.sh .no{font-size:56px;font-weight:600;line-height:.85;letter-spacing:-.01em;color:var(--blue)}
+.sh div{display:flex;flex-direction:column;gap:2px}
+.sh span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
+.sh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.list{border-bottom:1px solid var(--line)}
+.it{border-top:1px solid var(--line)}
+.it summary{padding:16px 0;display:grid;grid-template-columns:64px 1fr 20px;gap:12px;align-items:start;cursor:pointer}
+.it .lb{font-size:12px;font-weight:700;color:var(--blue);padding-top:3px}
+.it .tt{display:flex;flex-direction:column;gap:4px}
+.it .tt b{font-size:16px;font-weight:600;line-height:1.45;color:var(--ink)}
+.it .tt span{font-size:14px;font-weight:500;letter-spacing:.04em;color:var(--dim)}
+.it .chev{margin-top:4px}
+.it .body{padding:0 0 18px 76px;display:flex;flex-direction:column;gap:8px}
+.it .body p{margin:0;font-size:14px;line-height:1.6;color:#A8A8AE}
+.kv{display:grid;grid-template-columns:32px 1fr;gap:4px 8px;font-size:13px;line-height:1.5}
+.kv dt{color:var(--dim)}.kv dd{margin:0;color:#D1D1D6}
+.empty{padding:18px 0;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+
+/* 공지 (밝은 구역) */
+.light{margin-top:44px;background:var(--l-bg);padding:36px 24px 32px}
+.light .sh .no{color:var(--l-num)}.light .sh h2{color:var(--l-ink)}
+.light .list{border-color:var(--l-line)}
+.light .it{border-color:var(--l-line)}
+.light .it .lb{color:var(--l-blue)}
+.light .it .tt b{color:var(--l-ink);font-weight:700}
+.light .it .body p{color:var(--l-body);line-height:1.65}
+.light .kv dd{color:#2C2C30}
+.light .empty{border-color:var(--l-line);color:var(--l-body)}
+
+/* 뉴스 */
+.feat{padding:18px 0 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.feat b{font-size:20px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:#fff}
+.feat p{margin:0;font-size:14px;line-height:1.7;color:#A8A8AE}
+.feat a{font-size:13px;font-weight:700}
+.nr{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:28px 1fr;gap:10px;color:inherit}
+.nr .no{font-size:16px;font-weight:600;color:var(--dim)}
+.nr b{font-size:15px;font-weight:600;line-height:1.5;color:#E5E5EA}
+
+/* 쇼핑몰 */
+.mall{margin-top:48px;background:var(--blue);padding:28px 24px;display:flex;flex-direction:column;gap:8px}
+.mall>span{font-size:13px;font-weight:700;letter-spacing:.18em;color:#04313F}
+.mall b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#050607}
+.mall p{margin:0;font-size:14px;font-weight:500;color:#06262F}
+.mall a{margin-top:12px;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;background:var(--bg);color:#fff;font-size:16px;font-weight:700}
+.sub-link{margin:0 24px;padding:18px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:#E5E5EA}
+.sub-link i{font-style:normal;color:var(--blue)}
+.foot{padding:28px 24px 40px;display:flex;flex-direction:column;gap:6px}
+.foot span{font-size:12px;color:var(--sub)}
+.foot .src{margin-top:10px;font-size:11px;color:#5E5E64}
+.foot b{font-size:15px;font-weight:600;letter-spacing:.06em;color:#C7C7CC}
+
+/* 신청창 */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.72);display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:480px;background:#fff;color:var(--l-ink);padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet .hd span{font-size:12px;font-weight:800;color:var(--l-orange)}
+.sheet .hd b{display:block;margin-top:4px;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.02em}
+.sheet .x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;cursor:pointer}
+.sheet .kv{font-size:14px;grid-template-columns:36px 1fr;gap:6px 10px}
+.sheet .kv dt{color:var(--dim)}.sheet .kv dd{color:#2C2C30}
+.sheet s{color:var(--sub)}.sheet em{font-style:normal;font-weight:800;color:var(--l-orange)}
+.sheet .g{display:flex;flex-direction:column;gap:6px}
+.sheet .g .bar{height:8px;background:#E5E5EA}
+.sheet .g div{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.sheet form{display:flex;flex-direction:column;gap:12px;margin:0}
+.sheet label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--l-body)}
+.sheet input{min-height:48px;padding:0 12px;border:1px solid #C7C7CC;border-radius:0;font-size:16px;font-family:inherit;width:100%}
+.qty{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--l-body)}
+.qty div{display:flex;align-items:center;border:1px solid #C7C7CC}
+.qty button{width:44px;height:44px;border:0;background:#F4F4F5;font-size:20px;cursor:pointer;color:var(--l-ink)}
+.qty output{width:48px;text-align:center;font-size:20px;font-weight:700}
+.go{margin-top:4px;min-height:52px;border:0;background:var(--l-orange);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.note{font-size:12px;line-height:1.5;color:var(--dim)}
+.err{font-size:13px;color:#B42318;display:none}
+.done{display:none;padding:8px 0 4px;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.done b{font-size:18px;font-weight:800}.done p{margin:0;font-size:14px;color:var(--l-body)}
+.done button{margin-top:6px;width:100%;min-height:48px;border:1px solid var(--l-ink);background:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.sheet.ok form{display:none}.sheet.ok .done{display:flex}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="top">
+  <img src="{{ logo_src }}" alt="카포스 서울특별시자동차전문정비사업조합 송파구지회">
+  <div class="meta cd"><span>TODAY BRIEF</span><span>NO. {{ issue_no }}</span></div>
+</header>
+
+<section class="hero" aria-label="오늘 날짜와 송파 생활정보">
+  <div class="living">
+    <div class="lv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 8h4"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><div><small>휘발유</small><b class="cd{% if not oil %} na{% endif %}">{{ oil.gasoline if oil else '—' }}</b></div></div>
+    <div class="lv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 8h4"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><div><small>경유</small><b class="cd{% if not oil %} na{% endif %}">{{ oil.diesel if oil else '—' }}</b></div></div>
+    <div class="lv">{% set sk = weather.sky if weather else '' %}{% if sk in ('비','소나기','비/눈') %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 8a4 4 0 0 1 0 8"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg>{% elif sk == '눈' %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 8a4 4 0 0 1 0 8"/><path d="M8 20h.01M12 20h.01M16 20h.01"/></svg>{% elif sk in ('흐림','구름많음') %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 10a4 4 0 0 1 0 8z"/></svg>{% else %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>{% endif %}<div><small>{{ weather.sky if weather else '날씨' }}</small><b class="cd t{% if not weather %} na{% endif %}">{% if weather %}{{ weather.tmax }}<i>/</i>{{ weather.tmin }}°{% else %}—{% endif %}</b></div></div>
+    <div class="lv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 1-4 0"/></svg><div><small>강수확률</small><b class="cd{% if not weather %} na{% endif %}">{{ (weather.rain ~ '%') if weather else '—' }}</b></div></div>
+  </div>
+  <div class="date cd" aria-label="{{ d.full_ko }}">
+    <span class="dd">{{ d.mmdd }}</span>
+    <span class="wd"><b>{{ d.wd_en }}</b><span>{{ d.year }}</span></span>
+  </div>
+</section>
+
+{% if groupbuys %}
+<section class="gb" aria-label="공동구매 진행 현황">
+  <div class="gb-h"><span class="t"><span class="cd">GROUP BUY</span><b>공동구매 진행 현황</b></span><span class="n cd">진행 {{ groupbuys|length }}건</span></div>
+  <div class="hs" id="gbList">
+  {% for g in groupbuys %}
+    <button type="button" class="gbi" data-gb="{{ loop.index0 }}">
+      <span class="r1"><span class="nm">{{ g.name }}</span><span class="pc cd" style="color:{{ g.color }}">{{ g.pct }}%</span></span>
+      <span class="bar"><i style="width:{{ g.pct }}%;background:{{ g.color }}"></i></span>
+      <span class="r3">{{ g.dday }} · {{ g.cur }}/{{ g.goal }}개 · ~{{ g.until }} 마감</span>
+    </button>
+  {% endfor %}
+  </div>
+  {% if groupbuys|length > 1 %}<div class="dots" id="gbDots" aria-hidden="true">{% for g in groupbuys %}<i{% if loop.first %} class="on"{% endif %}></i>{% endfor %}</div>{% endif %}
+</section>
+{% endif %}
+
+<section class="sec" aria-labelledby="h-recall">
+  <div class="sh"><span class="no cd">01</span><div><span class="cd">RECALL</span><h2 id="h-recall">리콜 · 무상수리</h2></div></div>
+  <div class="list">
+  {% for r in recalls %}
+    <details class="it"{% if loop.first %} open{% endif %}>
+      <summary><span class="lb">{{ r.kind }}</span><span class="tt"><b>{{ r.headline }}</b><span class="cd">{{ r.date_label }}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="body">
+        {% if r.desc %}<p>{{ r.desc }}</p>{% endif %}
+        <dl class="kv">
+          {% if r.action %}<dt>조치</dt><dd>{{ r.action }}</dd>{% endif %}
+          {% if r.target %}<dt>대상</dt><dd>{{ r.target }}</dd>{% endif %}
+          {% if r.period %}<dt>기간</dt><dd>{{ r.period }}</dd>{% endif %}
+          {% if r.contact %}<dt>문의</dt><dd>{{ r.contact }}</dd>{% endif %}
+          <dt>원문</dt><dd><a href="{{ r.url }}" target="_blank" rel="noopener">자동차리콜센터 ↗</a></dd>
+        </dl>
+      </div>
+    </details>
+  {% else %}
+    <p class="empty">최근 새로 시작된 리콜·무상수리가 없습니다.</p>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="light" aria-labelledby="h-notice">
+  <div class="sh"><span class="no cd">02</span><div><span class="cd">NOTICE</span><h2 id="h-notice">송파구지회 공지사항</h2></div></div>
+  <div class="list">
+  {% for n in notices %}
+    <details class="it"{% if loop.first %} open{% endif %}>
+      <summary><span class="lb">{{ n.cat }}</span><span class="tt"><b>{{ n.title }}</b><span class="cd">{{ n.when }}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="body">
+        {% if n.body %}<p>{{ n.body }}</p>{% endif %}
+        {% if n.rows %}<dl class="kv">{% for k, v in n.rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endif %}
+      </div>
+    </details>
+  {% else %}
+    <p class="empty">등록된 공지가 없습니다.</p>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-news">
+  <div class="sh"><span class="no cd">03</span><div><span class="cd">NEWS</span><h2 id="h-news">뉴스</h2></div></div>
+  {% if news %}
+  {% set f = news[0] %}
+  <div class="feat">
+    <b>{{ f.headline }}</b>
+    <p>{{ f.summary }}</p>
+    <a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.source ~ ' ' if f.source }}원문 보기 →</a>
+  </div>
+  <div class="list">
+  {% for n in news[1:] %}
+    <a class="nr" href="{{ n.url }}" target="_blank" rel="noopener"><span class="no cd">{{ '%02d' % (loop.index + 1) }}</span><b>{{ n.headline }}</b></a>
+  {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">오늘 뉴스를 불러오지 못했습니다.</p>
+  {% endif %}
+</section>
+
+<section class="mall" aria-label="카포스 송파 쇼핑몰">
+  <span class="cd">MEMBERS ONLY</span>
+  <b>카포스 송파 쇼핑몰</b>
+  <p>부품·정비용품 60종 · 전화 한 통으로 주문</p>
+  <a href="{{ mall_url }}" target="_blank" rel="noopener"><span>쇼핑몰 바로가기</span><span aria-hidden="true">→</span></a>
+</section>
+<a class="sub-link" href="{{ homepage_url }}" target="_blank" rel="noopener"><span>정비소 홈페이지 제작 안내</span><i aria-hidden="true">→</i></a>
+
+<footer class="foot">
+  <span>{{ org_full }}</span>
+  <b class="cd">TEL {{ tel }}</b>
+  <span class="src">유가 정보: 오피넷(한국석유공사) · 날씨: 기상청 · 리콜: 자동차리콜센터</span>
+</footer>
+</main>
+
+{% if groupbuys %}
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
+    <div class="hd"><div><span>공동구매 신청</span><b id="sh-name"></b></div>
+      <button type="button" class="x" id="sh-close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A3A3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <dl class="kv"><dt>기간</dt><dd id="sh-until"></dd><dt>가격</dt><dd><s id="sh-price"></s> → <em id="sh-sale"></em></dd></dl>
+    <div class="g"><span class="bar"><i id="sh-bar"></i></span><div><span id="sh-cnt"></span><b class="cd" id="sh-pct"></b></div></div>
+    <form id="sh-form" novalidate>
+      <label>상호명<input type="text" name="shop" id="f-shop" autocomplete="organization" placeholder="예: 송파모터스"></label>
+      <label>연락처<input type="tel" name="tel" id="f-tel" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label>
+      <div class="qty"><span>수량</span><div><button type="button" id="q-dec" aria-label="수량 줄이기">−</button><output id="q-val" class="cd">1</output><button type="button" id="q-inc" aria-label="수량 늘리기">+</button></div></div>
+      <p class="err" id="f-err" role="alert">상호명과 연락처를 입력해 주세요.</p>
+      <button type="submit" class="go">신청하기</button>
+      <span class="note">신청 후 지회에서 확인 전화를 드립니다. 문의 {{ tel }}</span>
+    </form>
+    <div class="done"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><b>신청이 접수됐습니다</b><p id="done-msg"></p><button type="button" id="done-close">닫기</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var GB = {{ groupbuys_json|safe }};
+  var APPLY_URL = {{ apply_url_json|safe }};
+  var list = document.getElementById('gbList'), dots = document.getElementById('gbDots');
+  if (list && dots) list.addEventListener('scroll', function(){
+    var i = Math.round(list.scrollLeft / Math.max(1, list.clientWidth));
+    [].forEach.call(dots.children, function(d, k){ d.className = k === i ? 'on' : ''; });
+  }, {passive:true});
+  var ov = document.getElementById('ov'), sheet = document.getElementById('sheet'), cur = null, qty = 1;
+  function $(id){ return document.getElementById(id); }
+  function open(i){
+    cur = GB[i]; qty = 1; $('q-val').textContent = qty; sheet.classList.remove('ok'); $('f-err').style.display = 'none';
+    $('sh-name').textContent = cur.name; $('sh-until').textContent = '~' + cur.until + ' 마감 · ' + cur.dday;
+    $('sh-price').textContent = cur.price; $('sh-sale').textContent = cur.sale;
+    $('sh-bar').style.width = cur.pct + '%'; $('sh-bar').style.background = cur.lcolor;
+    $('sh-cnt').textContent = cur.cur + ' / ' + cur.goal + '개 신청'; $('sh-pct').textContent = cur.pct + '%'; $('sh-pct').style.color = cur.lcolor;
+    ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    setTimeout(function(){ $('f-shop').focus({preventScroll:true}); }, 50);
+  }
+  function close(){ ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+  [].forEach.call(document.querySelectorAll('.gbi'), function(b){ b.addEventListener('click', function(){ open(+b.dataset.gb); }); });
+  $('sh-close').onclick = close; $('done-close').onclick = close;
+  ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+  $('q-dec').onclick = function(){ qty = Math.max(1, qty - 1); $('q-val').textContent = qty; };
+  $('q-inc').onclick = function(){ qty += 1; $('q-val').textContent = qty; };
+  ['f-shop','f-tel'].forEach(function(id){ $(id).addEventListener('input', function(){ $('f-err').style.display = 'none'; }); });
+  $('sh-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var shop = $('f-shop').value.trim(), tel = $('f-tel').value.trim();
+    if (!shop || !/\d{2,}.*\d{3,}/.test(tel)) { $('f-err').style.display = 'block'; return; }
+    var data = { item: cur.id, name: cur.name, shop: shop, tel: tel, qty: qty };
+    function ok(){ $('done-msg').textContent = cur.name + ' ' + qty + '개 · 지회에서 확인 전화를 드립니다.'; sheet.classList.add('ok'); }
+    if (!APPLY_URL) { ok(); return; }  // 1차: 접수처 미연결(더미)
+    fetch(APPLY_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) })
+      .then(function(r){ if (!r.ok) throw 0; ok(); })
+      .catch(function(){ $('f-err').textContent = '접수에 실패했습니다. 전화({{ tel }})로 신청해 주세요.'; $('f-err').style.display = 'block'; });
+  });
+})();
+</script>
+{% endif %}
+</body>
+</html>

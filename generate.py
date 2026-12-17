@@ -1,0 +1,696 @@
+#!/usr/bin/env python3
+"""
+CARPOS 송파구지회 데일리 카드뉴스 생성기
+
+구조 (원본과 동일한 3분할):
+  1) 수집   — 뉴스(한성사업본부 브리핑, 미발행 시 RSS), 자동차리콜센터 리콜/무상수리, 오피넷 유가, 기상청 날씨
+  2) LLM    — (선택) RSS 대체 경로의 뉴스 선별·요약 + 한 줄 팁. 키 없으면 생략
+  3) 템플릿 — templates/card.html 에 주입 → out/YYYYMMDD.html (CSS·이미지 내장 단일 파일)
+
+사용:
+  python generate.py                 # 오늘 날짜로 생성
+  python generate.py --date 20261209 # 날짜 지정 (뉴스는 해당 시점 RSS 기준)
+  python generate.py --no-llm        # LLM 없이 (RSS 요약문 사용)
+
+환경변수(.env): ANTHROPIC_API_KEY, OPINET_API_KEY, KMA_SERVICE_KEY 등 — .env.example 참고
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import calendar
+import datetime as dt
+import email.utils
+import html
+import json
+import logging
+import os
+import re
+import sys
+import time
+from pathlib import Path
+from urllib.parse import quote
+
+import requests
+from bs4 import BeautifulSoup
+from jinja2 import Environment, FileSystemLoader
+
+ROOT = Path(__file__).resolve().parent
+KST = dt.timezone(dt.timedelta(hours=9))
+UA = {"User-Agent": "Mozilla/5.0 (CARPOS cardnews bot)"}
+WEEKDAY_KO = "월화수목금토일"
+
+log = logging.getLogger("cardnews")
+
+
+# ─────────────────────────── 설정 ───────────────────────────
+def load_env(path: Path) -> None:
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def cfg(key: str, default: str = "") -> str:
+    return os.environ.get(key, default)
+
+
+# ─────────────────────────── 공통 ───────────────────────────
+def get(url: str, tries: int = 3, **kw) -> requests.Response:
+    for n in range(tries):
+        try:
+            r = requests.get(url, headers=UA, timeout=20, **kw)
+            r.raise_for_status()
+            return r
+        except requests.RequestException:
+            if n == tries - 1:
+                raise
+            time.sleep(1.5 * (n + 1))
+
+
+def clean(text: str) -> str:
+    text = html.unescape(text or "")
+    text = re.sub(r"<[^>]+>", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+# ─────────────────────────── 1-A. 뉴스: 한성사업본부 DAILY BRIEF (원본 방식) ───────────────────────────
+def build_hansung(today: dt.date, k: int) -> list[dict]:
+    """한성 브리핑 '주요 뉴스' 상위 k건을 그대로 사용 (이미 선별·요약된 상태).
+    페이지는 항상 '최신호'만 보여주므로 날짜가 오늘과 다르면 빈 목록 반환 → RSS 방식으로 대체."""
+    base = cfg("HANSUNG_URL", "https://hansung-cardnews-production.up.railway.app").rstrip("/")
+    try:
+        soup = BeautifulSoup(get(f"{base}/daily").text, "lxml")
+    except Exception as e:
+        log.warning("한성 브리핑 실패: %s", e)
+        return []
+    big = soup.select_one(".date-big")
+    m = re.match(r"(\d{1,2})\.(\d{1,2})", big.get_text(strip=True) if big else "")
+    if not m or (int(m.group(1)), int(m.group(2))) != (today.month, today.day):
+        log.warning("한성 브리핑 날짜 불일치(%s) → 아직 오늘자 미발행", big.get_text(strip=True) if big else "?")
+        return []
+    tag = next((t for t in soup.select(".section-tag") if "주요" in t.get_text()), None)
+    box = tag.find_next_sibling("div", class_="news") if tag else None
+    out = []
+    for i, ni in enumerate(box.select("details.ni") if box else [], 1):
+        head = ni.select_one(".headline")
+        src = head.select_one(".src") if head else None
+        source = clean(src.get_text()).lstrip("·").strip() if src else ""
+        if src:
+            src.decompose()
+        summary = clean(ni.select_one(".detail").get_text(" ")) if ni.select_one(".detail") else ""
+        if not head or not summary:
+            continue
+        out.append({"headline": clean(head.get_text()), "summary": summary, "source": source,
+                    "url": f"{base}/daily?d={today:%Y%m%d}&hn={i:02d}"})
+        if len(out) == k:
+            break
+    log.info("한성 브리핑 뉴스 %d건", len(out))
+    return out
+
+
+# ─────────────────────────── 1-B. 뉴스: RSS 직접 수집 (대체 경로) ───────────────────────────
+NEWS_FEEDS = [
+    # (출처명, RSS URL)
+    ("경향신문", "https://www.khan.co.kr/rss/rssdata/total_news.xml"),
+    ("한국경제", "https://www.hankyung.com/feed/all-news"),
+    ("한국경제", "https://www.hankyung.com/feed/economy"),
+    ("한국경제", "https://www.hankyung.com/feed/realestate"),
+    ("한국경제", "https://www.hankyung.com/feed/international"),
+]
+SKIP_TITLE = re.compile(r"^\[(포토|사진|영상|부고|인사|오늘의 운세|모닝브리핑)\]|부고|인사\]|운세|날씨\]")
+
+
+def fetch_news_candidates(now: dt.datetime, hours: int = 24) -> list[dict]:
+    seen, items = set(), []
+    for source, url in NEWS_FEEDS:
+        try:
+            soup = BeautifulSoup(get(url).content, "xml")
+        except Exception as e:
+            log.warning("RSS 실패 %s: %s", url, e)
+            continue
+        for it in soup.find_all("item"):
+            title = clean(it.title.text if it.title else "")
+            link = clean(it.link.text if it.link else "")
+            link = re.sub(r"[?&]utm_[^#]*", "", link).rstrip("/")
+            if not title or not link or link in seen or SKIP_TITLE.search(title):
+                continue
+            pub = None
+            if it.find("pubDate"):
+                try:
+                    pub = email.utils.parsedate_to_datetime(it.find("pubDate").text)
+                except Exception:
+                    pass
+            elif it.find("dc:date") or it.find("date"):
+                try:
+                    pub = dt.datetime.fromisoformat((it.find("dc:date") or it.find("date")).text.strip())
+                except Exception:
+                    pass
+            if pub and not (now - dt.timedelta(hours=hours) <= pub <= now + dt.timedelta(hours=1)):
+                continue
+            desc = clean(it.description.text) if it.description else ""
+            seen.add(link)
+            items.append({"source": source, "title": title, "url": link, "desc": desc, "pub": pub,
+                          "category": clean(it.category.text) if it.category else ""})
+    # 최신순 정렬 (출처가 섞이도록) — LLM 에는 상위 150건만 보냄
+    items.sort(key=lambda x: x["pub"] or dt.datetime(1970, 1, 1, tzinfo=KST), reverse=True)
+    log.info("뉴스 후보 %d건", len(items))
+    return items
+
+
+def fetch_article_text(url: str, limit: int = 2500) -> str:
+    """기사 본문 추출 (경향: p.content_text / 한경: #articletxt), 실패 시 og:description"""
+    try:
+        soup = BeautifulSoup(get(url).content, "html.parser")
+    except Exception as e:
+        log.warning("본문 실패 %s: %s", url, e)
+        return ""
+    parts: list[str] = []
+    if "khan.co.kr" in url:
+        parts = [p.get_text(" ", strip=True) for p in soup.select("p.content_text")]
+    elif "hankyung.com" in url:
+        box = soup.select_one("#articletxt")
+        if box:
+            for t in box.select("figure, figcaption, script, style, .ad-area"):
+                t.decompose()
+            parts = [box.get_text(" ", strip=True)]
+    text = clean(" ".join(parts))
+    if len(text) < 80:
+        og = soup.find("meta", property="og:description")
+        text = clean(og["content"]) if og and og.get("content") else text
+    return text[:limit]
+
+
+# ─────────────────────────── 2. LLM ───────────────────────────
+AUDIENCE = ("서울 송파구 자동차 정비업체 사장님들(카포스 회원). 경제·부동산·교통·자동차·법/제도·"
+            "소상공인 정책·증시 등 생업과 생활에 영향을 주는 뉴스를 선호. 연예·스포츠·사건사고 가십 제외. "
+            "정치적으로 한쪽에 치우친 이슈는 피하고 사실 위주로.")
+
+
+def claude(prompt: str, max_tokens: int = 2000) -> str:
+    key = cfg("ANTHROPIC_API_KEY")
+    r = requests.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+        json={"model": cfg("LLM_MODEL", "claude-sonnet-5-5"), "max_tokens": max_tokens,
+              "messages": [{"role": "user", "content": prompt}]},
+        timeout=120,
+    )
+    r.raise_for_status()
+    return "".join(b.get("text", "") for b in r.json()["content"])
+
+
+def parse_json(text: str):
+    m = re.search(r"(\[.*\]|\{.*\})", text, re.S)
+    return json.loads(m.group(1) if m else text)
+
+
+def select_news(cands: list[dict], k: int) -> list[dict]:
+    lines = "\n".join(f"{i}. [{c['source']}] {c['title']}" for i, c in enumerate(cands))
+    prompt = (f"독자: {AUDIENCE}\n\n아래 최근 24시간 기사 제목 중 이 독자에게 가장 유용한 {k}건을 고르세요. "
+              f"같은 사건은 1건만. 중요도 순.\n\n{lines}\n\n"
+              f"JSON 배열(번호만)로만 답하세요. 예: [3, 17, 5]")
+    idx = parse_json(claude(prompt, 200))
+    return [cands[i] for i in idx if isinstance(i, int) and 0 <= i < len(cands)][:k]
+
+
+def summarize_news(items: list[dict]) -> list[dict]:
+    blocks = "\n\n".join(f"### {i}\n제목: {it['title']}\n본문: {it['body']}" for i, it in enumerate(items))
+    prompt = (
+        "아래 기사들을 카드뉴스용으로 정리하세요.\n"
+        "- headline: 30자 이내 핵심 제목 (원제목의 따옴표·말머리 제거, 사실만)\n"
+        "- summary: 2~3문장, 120~220자, 평서문(~했다/~한다), 본문에 있는 사실만. 추측·의견 금지.\n\n"
+        f"{blocks}\n\n"
+        'JSON 배열로만 답하세요: [{"i":0,"headline":"...","summary":"..."}, ...]'
+    )
+    out = {d["i"]: d for d in parse_json(claude(prompt, 3000))}
+    for i, it in enumerate(items):
+        d = out.get(i, {})
+        it["headline"] = d.get("headline") or it["title"]
+        it["summary"] = d.get("summary") or it["body"][:200]
+    return items
+
+
+def daily_tip(date_label: str) -> str:
+    prompt = (f"독자: {AUDIENCE}\n{date_label} 카드뉴스 카카오톡 미리보기용 '정비소 경영 한 줄 팁'을 "
+              "40자 내외 한 문장으로. 따옴표 없이 문장만.")
+    return clean(claude(prompt, 100)).strip('"')
+
+
+KEYWORDS = {
+    3: ["자동차", "차량", "전기차", "정비", "리콜", "유가", "기름값", "휘발유", "경유", "보험료", "자동차보험",
+        "소상공인", "자영업", "부가세", "종합소득세", "최저임금", "카드수수료"],
+    2: ["금리", "기준금리", "대출", "부동산", "아파트", "전세", "교통", "GTX", "철도", "환율", "물가",
+        "증시", "코스피", "세금", "세법", "규제", "법 개정", "정부", "송파", "서울시"],
+    1: ["경제", "수출", "반도체", "AI", "고용", "임금"],
+}
+DEMOTE = re.compile(r"연예|배우|가수|아이돌|야구|축구|배드민턴|골프|올림픽|드라마|살인|폭행|성범죄|탄핵|국민의힘|민주당|\[포토\]|\[단독\]")
+
+
+def first_sentences(text: str, limit: int = 220) -> str:
+    """문장 단위로 limit 자 이내까지 자름"""
+    sents = re.split(r"(?<=[다요음함])\.\s+", text.strip())
+    out = ""
+    for snt in sents:
+        snt = snt.rstrip(".") + "."
+        if out and len(out) + len(snt) > limit:
+            break
+        out = (out + " " + snt).strip()
+    return out if len(out) <= limit + 60 else out[:limit].rstrip() + "…"
+
+
+def rule_select(cands: list[dict], k: int) -> list[dict]:
+    """LLM 없이 쓰는 키워드 점수 선별 (출처 균형: 출처당 최대 3건)"""
+    def score(c):
+        t = (c["title"] + " " + c["desc"][:120]).replace("유가족", "")
+        s = sum(w for w, kws in KEYWORDS.items() for kw in kws if kw in t)
+        return s - (10 if DEMOTE.search(c["title"]) else 0)
+    picked, per_src = [], {}
+    for c in sorted(cands, key=score, reverse=True):
+        if per_src.get(c["source"], 0) >= 3:
+            continue
+        if any(c["title"][:12] == p["title"][:12] for p in picked):
+            continue
+        picked.append(c)
+        per_src[c["source"]] = per_src.get(c["source"], 0) + 1
+        if len(picked) == k:
+            break
+    return picked
+
+
+def build_news(now: dt.datetime, k: int, use_llm: bool) -> list[dict]:
+    cands = fetch_news_candidates(now)
+    if not cands:
+        return []
+    if use_llm:
+        try:
+            picked = select_news(cands[:150], k)
+        except Exception as e:
+            log.warning("LLM 선별 실패 → 기본 선별: %s", e)
+            picked = cands[:k]
+    else:
+        picked = rule_select(cands, k)
+    for it in picked:
+        it["body"] = fetch_article_text(it["url"]) or it["desc"]
+    if use_llm:
+        try:
+            return summarize_news(picked)
+        except Exception as e:
+            log.warning("LLM 요약 실패 → 원문 발췌: %s", e)
+    for it in picked:
+        it["headline"] = it["title"]
+        it["summary"] = first_sentences(it["body"] or it["desc"], 150)
+    return picked
+
+
+# ─────────────────────────── 3. 리콜·무상수리 (car.go.kr) ───────────────────────────
+CAR = "https://www.car.go.kr"
+ID_RE = re.compile(r"detailView\('(\d+)'")
+
+
+def month_window(d: dt.date) -> tuple[str, str]:
+    """원본 링크 규칙: 전월 1일 ~ 익월 말일"""
+    y, m = (d.year, d.month - 1) if d.month > 1 else (d.year - 1, 12)
+    start = dt.date(y, m, 1)
+    y2, m2 = (d.year, d.month + 1) if d.month < 12 else (d.year + 1, 1)
+    end = dt.date(y2, m2, calendar.monthrange(y2, m2)[1])
+    return start.isoformat(), end.isoformat()
+
+
+def scrape_car_list(path: str, today: dt.date, extra: str = "", pages: int = 4) -> list[dict]:
+    """목록은 날짜 내림차순 + 미래 시정개시일이 앞에 오므로 몇 페이지 읽는다.
+    무상수리 목록은 </li> 가 없는 HTML 이라 lxml 파서로 읽어야 항목이 분리된다."""
+    frm = (today - dt.timedelta(days=45)).isoformat()
+    to = (today + dt.timedelta(days=90)).isoformat()
+    rows = []
+    for page in range(1, pages + 1):
+        url = f"{CAR}{path}?currentPageNo={page}&searchFromDate={frm}&searchToDate={to}{extra}"
+        try:
+            soup = BeautifulSoup(get(url).text, "lxml")
+        except Exception as e:
+            log.warning("리콜센터 %s p%d 실패: %s", path, page, e)
+            break
+        time.sleep(0.5)
+        found = 0
+        for li in soup.select("ul.board-hrznt-list > li"):
+            a = li.select_one("a")
+            strong = li.select_one("a strong")
+            meta = [x.get_text(strip=True) for x in li.select("ol li")]
+            if not a or not strong or len(meta) < 2:
+                continue
+            try:
+                date = dt.date.fromisoformat(meta[1])
+            except ValueError:
+                continue
+            m = ID_RE.search(a.get("onclick", ""))
+            rows.append({"title": clean(strong.get_text(" ")), "date": date, "id": m.group(1) if m else None})
+            found += 1
+        if not found or len([r for r in rows if r["date"] <= today]) >= 6:
+            break
+    return rows
+
+
+def fetch_car_detail(kind: str, rid: str) -> dict:
+    """상세 페이지 표(th→td)를 dict 로. kind: grts(무상수리) / stat(리콜)"""
+    path, key = ("/ri/grts/detail.do", "gratischeckId") if kind == "grts" else ("/ri/stat/detail.do", "recallId")
+    r = None
+    for n in range(4):
+        try:
+            r = requests.post(f"{CAR}{path}", data={key: rid, "ctype": "O"}, headers=UA, timeout=20)
+            r.raise_for_status()
+            break
+        except Exception as e:
+            r = None
+            if n == 3:
+                log.warning("리콜 상세 실패 %s %s: %s", kind, rid, e)
+                return {}
+            time.sleep(2 * (n + 1))
+    soup = BeautifulSoup(r.text, "lxml")
+    out = {}
+    for tr in soup.select("table tr"):
+        ths, tds = tr.select("th"), tr.select("td")
+        for th, td in zip(ths, tds):
+            out[th.get_text(" ", strip=True)] = clean(td.get_text(" "))
+    time.sleep(1.0)
+    return out
+
+
+def split_recall_title(title: str):
+    """'[현대] 아반떼 N - 엔진제어장치(ECU) 관련 무상수리' → ('현대', '아반떼 N', '엔진제어장치(ECU) 관련 무상수리')"""
+    m = re.match(r"\[(.+?)\]\s*(.+?)\s+-\s+(.+)", title)
+    if not m:
+        return None
+    return m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+
+
+MAKER_ALIAS = {"비엠더블유": "BMW", "메르세데스벤츠": "벤츠", "메르세데스-벤츠": "벤츠", "폭스바겐그룹코리아": "폭스바겐",
+               "아우디폭스바겐코리아": "아우디", "포르쉐코리아": "포르쉐", "한국토요타자동차": "토요타", "혼다코리아": "혼다",
+               "스텔란티스코리아": "스텔란티스", "볼보자동차코리아": "볼보", "재규어랜드로버코리아": "재규어랜드로버"}
+
+
+def maker_label(maker: str, models: str) -> str:
+    m = MAKER_ALIAS.get(maker, maker)
+    return "" if models.upper().startswith(m.upper()) else m
+
+
+def short_model(models: str, limit: int = 14) -> str:
+    """차종명: 'A7 55 TFSI e qu. Premium 등 2차종' → 'A7 55 TFSI e… 등 2차종'"""
+    m = re.match(r"(.+?)(\s*등\s*\d+\s*차종)$", models)
+    base, tail = (m.group(1), m.group(2)) if m else (models, "")
+    if len(base) > limit:
+        base = base[:limit].rstrip(" .,") + "…"
+    return base + tail
+
+
+def short_part(part: str, limit: int = 14) -> str:
+    """부위 이름: '… 관련 무상수리/리콜' 꼬리 제거, 너무 길면 자름"""
+    part = re.sub(r"\s*(관련\s*)?(무상\s*수리|무상\s*점검|리콜|시정조치)\s*$", "", part).strip()
+    part = re.sub(r"\s*관련$", "", part).strip()
+    return part if len(part) <= limit else part[:limit].rstrip() + "…"
+
+
+def short_desc(text: str, limit: int = 70) -> str:
+    """결함 내용 한 줄 요약 (AI 없이 정형 문구 정리)"""
+    t = clean(text)
+    t = re.sub(r"(이|가)?\s*확인됨에\s*따른\s*(무상\s*수리|무상\s*점검|리콜|시정조치).*$", "", t)
+    t = re.sub(r"에\s*따른\s*(무상\s*수리|무상\s*점검|리콜|시정조치).*$", "", t)
+    t = re.sub(r"(으)?로\s*인(해|하여)", "로", t)
+    t = t.strip(" .,")
+    if t.endswith("가능성"):
+        t += " 있음"
+    if len(t) > limit:
+        cut = t[:limit]
+        sp = max(cut.rfind(","), cut.rfind(" "))
+        t = (cut[:sp] if sp > limit * 0.6 else cut).rstrip(" ,") + "…"
+    return t
+
+
+def fmt_span(s: str, unit: str = "month") -> str:
+    """'2021-01-06 ~ 2026-10-30' → '2021.01 ~ 2026.10' (unit=day 이면 일까지)"""
+    def one(x):
+        x = x.strip()
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})", x)
+        if not m:
+            return x
+        return f"{m.group(1)}.{m.group(2)}" + (f".{m.group(3)}" if unit == "day" else "")
+    parts = [p for p in s.split("~")]
+    return " ~ ".join(one(p) for p in parts).strip()
+
+
+def build_recalls(today: dt.date, k: int) -> list[dict]:
+    out = []
+    sources = [("grts", "/ri/grts/list.do", "", "무상수리"), ("stat", "/ri/stat/list.do", "&ctype=O", "리콜")]
+    for kind, path, extra, label in sources:
+        try:
+            rows = scrape_car_list(path, today, extra)
+        except Exception as e:
+            log.warning("리콜센터 실패 %s: %s", path, e)
+            continue
+        for r in rows:
+            if r["date"] > today:  # 시정개시일이 미래인 건 제외
+                continue
+            sp = split_recall_title(r["title"])
+            if not sp:
+                continue
+            maker, models, part = sp
+            model_key = re.sub(r"\s*등\s*\d+\s*차종$", "", models).strip()
+            frm, to = month_window(r["date"])
+            if kind == "grts":
+                url = (f"{CAR}/ri/grts/list.do?currentPageNo=1&searchFld=3&searchWord={quote(model_key)}"
+                       f"&searchFromDate={frm}&searchToDate={to}")
+            else:
+                url = (f"{CAR}/ri/stat/list.do?ctype=O&currentPageNo=1&searchProductName={quote(model_key)}"
+                       f"&searchFromDate={frm}&searchToDate={to}")
+            out.append({"kind": label, "src": kind, "id": r["id"], "maker": maker, "models": models,
+                        "headline": " ".join(x for x in [maker_label(maker, models), short_model(models)] if x) + f" — {short_part(part)}", "date": r["date"], "url": url})
+    out.sort(key=lambda x: x["date"], reverse=True)
+    out = out[:k]
+    for it in out:  # 상세 정보는 보여줄 건만 조회
+        d = fetch_car_detail(it["src"], it["id"]) if it["id"] else {}
+        desc = d.get("무상점검내용") or d.get("결함내용") or ""
+        n = re.sub(r"\D", "", d.get("대수") or d.get("대상수량") or "")
+        qty = f"{int(n):,}대" if n else ""
+        prod = fmt_span(d.get("생산기간", ""))
+        period = d.get("무상수리기간") or d.get("시정기간") or ""
+        it.update({
+            "desc": short_desc(desc) if desc else "",
+            "action": d.get("조치사항") or d.get("시정방법") or "",
+            "target": " · ".join(x for x in [f"{prod} 생산" if prod else "", qty] if x),
+            "period": fmt_span(period, "day"),
+            "contact": d.get("기타문의", ""),
+            "date_label": f"{it['date']:%Y.%m.%d}",
+        })
+    log.info("리콜·무상수리 %d건", len(out))
+    return out
+
+
+# ─────────────────────────── 4. 유가 (오피넷) ───────────────────────────
+OPINET = "https://www.opinet.co.kr/api"
+
+
+def build_oil(today: dt.date) -> dict | None:
+    key = cfg("OPINET_API_KEY")
+    if not key:
+        log.info("OPINET_API_KEY 없음 → 유가 생략")
+        return None
+    sido, area = cfg("OPINET_SIDO", "01"), cfg("REGION_GU", "송파구")
+    try:
+        sigun = cfg("OPINET_SIGUN")
+        if not sigun:  # 지역명으로 시군구 코드 조회
+            codes = get(f"{OPINET}/areaCode.do", params={"out": "json", "code": key, "area": sido}).json()
+            sigun = next(a["AREA_CD"] for a in codes["RESULT"]["OIL"] if a["AREA_NM"] == area)
+        data = get(f"{OPINET}/avgSigunPrice.do",
+                   params={"out": "json", "code": key, "sido": sido, "sigun": sigun}).json()
+        prices = {o["PRODCD"]: float(o["PRICE"]) for o in data["RESULT"]["OIL"]}
+        return {"gasoline": f"{prices['B027']:,.0f}", "diesel": f"{prices['D047']:,.0f}",
+                "area": area, "asof": f"{today.month}/{today.day}"}
+    except Exception as e:
+        log.warning("유가 실패: %s", e)
+        return None
+
+
+# ─────────────────────────── 5. 날씨 (기상청 단기예보) ───────────────────────────
+KMA = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
+SKY = {"1": "맑음", "3": "구름많음", "4": "흐림"}
+PTY = {"1": "비", "2": "비/눈", "3": "눈", "4": "소나기"}
+
+
+def build_weather(now: dt.datetime) -> dict | None:
+    """오늘 하루 날씨: 대표 하늘상태 · 최고/최저 · (발행 시각 이후) 최대 강수확률"""
+    key = cfg("KMA_SERVICE_KEY")
+    if not key:
+        log.info("KMA_SERVICE_KEY 없음 → 날씨 생략")
+        return None
+    # 02시 발표분(02:10 이후 제공)은 당일 최고/최저를 모두 포함
+    base = now if now.hour * 60 + now.minute >= 2 * 60 + 15 else now - dt.timedelta(days=1)
+    base_date, base_time = base.strftime("%Y%m%d"), ("0200" if base.date() == now.date() else "2300")
+    params = {"serviceKey": key, "dataType": "JSON", "numOfRows": 1000, "pageNo": 1,
+              "base_date": base_date, "base_time": base_time,
+              "nx": cfg("KMA_NX", "62"), "ny": cfg("KMA_NY", "126")}
+    items = None
+    for url in (KMA, KMA.replace("https://", "http://")):  # https 가 끊기는 환경 대비
+        try:
+            j = get(url, tries=2, params=params).json()
+            if j["response"]["header"]["resultCode"] != "00":
+                raise ValueError(j["response"]["header"]["resultMsg"])
+            items = j["response"]["body"]["items"]["item"]
+            break
+        except Exception as e:
+            log.warning("날씨 요청 실패(%s): %s", url.split(":")[0], e)
+    if not items:
+        return None
+    today = now.strftime("%Y%m%d")
+    by: dict[str, dict[str, str]] = {}
+    for it in items:
+        if it["fcstDate"] == today:
+            by.setdefault(it["fcstTime"], {})[it["category"]] = it["fcstValue"]
+    if not by:
+        return None
+    temps = [float(v["TMP"]) for v in by.values() if "TMP" in v]
+    tmax = next((float(v["TMX"]) for v in by.values() if "TMX" in v), max(temps))
+    tmin = next((float(v["TMN"]) for v in by.values() if "TMN" in v), min(temps))
+    from_t = max(now.strftime("%H00"), "0600")
+    later = {t: v for t, v in by.items() if t >= from_t} or by
+    pop = max(int(v.get("POP", 0)) for v in later.values())
+    # 대표 하늘: 낮(06~21시)에 비·눈이 있으면 그것, 아니면 가장 흐린 상태
+    day = {t: v for t, v in by.items() if "0600" <= t <= "2100"} or by
+    ptys = [v.get("PTY", "0") for v in day.values() if v.get("PTY", "0") != "0"]
+    if ptys:
+        sky = PTY.get(max(set(ptys), key=ptys.count), "비")
+    else:
+        skys = [v.get("SKY", "1") for v in day.values()]
+        sky = SKY.get(max(set(skys), key=skys.count), "")
+    return {"sky": sky, "tmax": round(tmax), "tmin": round(tmin), "rain": pop}
+
+
+# ─────────────────────────── 6. 공지·공동구매 (1차: data/*.json 더미) ───────────────────────────
+def load_json(name: str, default):
+    p = ROOT / "data" / name
+    if not p.exists():
+        return default
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def gb_tone(p: int, light: bool) -> str:
+    if p >= 75:
+        return "#C2410C" if light else "#FF7A1A"
+    if p >= 40:
+        return "#0083A8" if light else "#22B8E0"
+    return "#8E8E93"
+
+
+def build_groupbuys(today: dt.date) -> list[dict]:
+    out = []
+    for g in load_json("groupbuys.json", []):
+        end = dt.date.fromisoformat(g["until"])
+        if end < today:
+            continue
+        pct = min(100, round(g["cur"] / max(1, g["goal"]) * 100))
+        out.append({**g, "pct": pct, "color": gb_tone(pct, False), "lcolor": gb_tone(pct, True),
+                    "until": f"{end.month}.{end.day}({WEEKDAY_KO[end.weekday()]})",
+                    "dday": "D-DAY" if end == today else f"D-{(end - today).days}"})
+    return out
+
+
+def build_notices(today: dt.date) -> list[dict]:
+    out = []
+    for n in load_json("notices.json", []):
+        if n.get("hide_after") and dt.date.fromisoformat(n["hide_after"]) < today:
+            continue
+        out.append({**n, "rows": [tuple(r) for r in n.get("rows", [])]})
+    return out
+
+
+# ─────────────────────────── 7. 렌더링 ───────────────────────────
+def data_uri(path: Path) -> str:
+    mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+
+
+def next_issue_no(d: dt.date) -> str:
+    """이번 달 발행 요일(PUBLISH_DAYS, 기본 월~금) 중 몇 번째인지로 호수 계산 → '2612-07'"""
+    days = {int(x) for x in cfg("PUBLISH_DAYS", "0,1,2,3,4").split(",") if x.strip()}
+    n = sum(1 for k in range(1, d.day + 1) if dt.date(d.year, d.month, k).weekday() in days)
+    return f"{d:%y%m}-{max(n, 1):02d}"
+
+
+def render(ctx: dict) -> str:
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
+    return env.get_template("card.html").render(**ctx)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", help="YYYYMMDD (기본: 오늘)")
+    ap.add_argument("--no-llm", action="store_true")
+    ap.add_argument("--news", type=int, default=5)
+    ap.add_argument("--recalls", type=int, default=3)
+    ap.add_argument("--out", help="출력 파일 경로")
+    ap.add_argument("--require-hansung", action="store_true",
+                    help="한성 브리핑 오늘자가 없으면 생성하지 않고 종료코드 3 (자동 발행의 이른 시도용)")
+    ap.add_argument("--extra-head", default="", help="(테스트용) <head>에 추가할 HTML 파일 경로")
+    args = ap.parse_args()
+
+    load_env(ROOT / ".env")
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    now = dt.datetime.now(KST)
+    if args.date:
+        d = dt.datetime.strptime(args.date, "%Y%m%d").date()
+        now = now.replace(year=d.year, month=d.month, day=d.day)
+    today = now.date()
+    use_llm = not args.no_llm and bool(cfg("ANTHROPIC_API_KEY"))
+
+    weekday = WEEKDAY_KO[today.weekday()]
+    org = cfg("ORG_NAME", "CARPOS 송파구지회")
+
+    news = []
+    if cfg("NEWS_SOURCE", "hansung") == "hansung":
+        news = build_hansung(today, args.news)
+    if not news and args.require_hansung:
+        log.info("한성 브리핑 오늘자 없음 → 이번 시도는 건너뜀 (다음 시도 때 다시 확인)")
+        return 3
+    if not news:
+        log.info("RSS 직접 수집으로 뉴스 구성")
+        news = build_news(now, args.news, use_llm)
+    recalls = build_recalls(today, args.recalls)
+    oil = build_oil(today)
+    weather = build_weather(now)
+    groupbuys = build_groupbuys(today)
+    notices = build_notices(today)
+
+    tip = cfg("OG_DESCRIPTION") or (recalls[0]["headline"] if recalls else (news[0]["headline"] if news else ""))
+    logo = ROOT / "assets" / "logo_white.png"
+    apply_url = cfg("GROUPBUY_APPLY_URL")  # 1차: 비어 있음 → 신청은 화면 흐름만(더미)
+    ctx = {
+        "org": org, "org_full": cfg("ORG_FULL", "서울특별시자동차전문정비사업조합 송파구지회"),
+        "tel": cfg("TEL", "02-448-4550"),
+        "issue_no": next_issue_no(today),
+        "d": {"mmdd": f"{today:%m.%d}", "year": today.year, "wd_ko": weekday,
+              "wd_en": today.strftime("%a").upper(), "full_ko": f"{today.year}년 {today.month}월 {today.day}일 {weekday}요일"},
+        "og_site_name": cfg("OG_SITE_NAME", "카포스 송파구지회"),
+        "og_title": f"카포스 송파 모닝 브리핑 · {today.month}월 {today.day}일({weekday})",
+        "og_description": tip, "og_url": cfg("OG_URL"), "og_image": cfg("OG_IMAGE"),
+        "logo_src": data_uri(logo),
+        "news": news, "recalls": recalls, "oil": oil, "weather": weather,
+        "groupbuys": groupbuys, "notices": notices,
+        "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
+        "apply_url_json": json.dumps(apply_url or None),
+        "mall_url": cfg("MALL_URL", "https://05-carpos-mall-production.up.railway.app/"),
+        "homepage_url": cfg("HOMEPAGE_URL", "https://aiview.insightworks.io/shop-homepage"),
+        "extra_head": Path(args.extra_head).read_text(encoding="utf-8") if args.extra_head else "",
+    }
+    out = Path(args.out) if args.out else ROOT / "out" / f"{today:%Y%m%d}.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(ctx), encoding="utf-8")
+    log.info("완료 → %s (뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 유가 %s · 날씨 %s)", out, len(news), len(recalls),
+             len(notices), len(groupbuys), "O" if oil else "X", "O" if weather else "X")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

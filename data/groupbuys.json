@@ -1,0 +1,5 @@
+[
+  {"id": "ac-injector", "name": "A/C가스 복합형 주입기", "until": "2026-12-24", "cur": 26, "goal": 30, "price": "[정가]", "sale": "[공구가]", "_note": "1차 더미 데이터"},
+  {"id": "oil-5w30", "name": "엔진오일 5W-30 20L", "until": "2026-12-31", "cur": 22, "goal": 40, "price": "[정가]", "sale": "[공구가]"},
+  {"id": "brake-pad", "name": "브레이크 패드 세트", "until": "2027-01-08", "cur": 8, "goal": 50, "price": "[정가]", "sale": "[공구가]"}
+]
