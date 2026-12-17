@@ -49,10 +49,18 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .sh span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
 .sh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
 .list{border-bottom:1px solid var(--line)}
-.mid{padding:26px 0 10px;display:flex;align-items:baseline;justify-content:space-between}
-.sh+.mid{padding-top:4px}
-.mid b{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--blue)}
-.mid span{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--dim)}
+.grps{border-bottom:1px solid var(--line)}
+.grp{border-top:1px solid var(--line)}
+.grp>summary{list-style:none;min-height:58px;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary b{font-size:17px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.grp>summary .n{font-size:15px;font-weight:600;color:var(--dim)}
+.grp>summary .sel{margin-left:auto;font-size:13px;font-weight:700;color:var(--blue)}
+.grp>summary svg{flex:none;stroke:#6E6E73;transition:transform .15s}
+.grp>summary .sel:empty+svg{margin-left:auto}
+.grp[open]>summary b{color:var(--blue)}
+.grp[open]>summary svg{transform:rotate(180deg)}
+.grp .list{border-bottom:0;margin-bottom:10px}
 /* 소분류 목록 */
 .row{min-height:52px;border-top:1px solid var(--line);display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .row .ix{font-size:15px;font-weight:600;color:#4A4A4F}
@@ -197,12 +205,13 @@ async function load() {
         const items = prods.filter(p => p.category_id === m.id);
         if (!items.length) return "";
         total += items.length;
-        return `<div class="mid"><b>${esc(m.name)}</b><span class="cd">${items.length}</span></div>
-          <div class="list">${items.map(p => row(p, ++n)).join("")}</div>`;
+        return `<details class="grp"><summary><b>${esc(m.name)}</b><span class="n cd">${items.length}</span><span class="sel"></span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="1.6"><path d="M2 5l5 5 5-5"/></svg></summary>
+          <div class="list">${items.map(p => row(p, ++n)).join("")}</div></details>`;
       }).join("");
       if (!total) return "";
       return `<section class="sec"><div class="sh"><span class="no cd">${String(i + 1).padStart(2, "0")}</span>
-        <div><span class="cd">${total} ITEMS</span><h2>${esc(t.name)}</h2></div></div>${body}</section>`;
+        <div><span class="cd">${total} ITEMS</span><h2>${esc(t.name)}</h2></div></div><div class="grps">${body}</div></section>`;
     }).join("");
   } catch (e) {
     $("#cats").innerHTML = `<div class="sec"><div class="state">품목을 불러오지 못했습니다. 잠시 후 다시 열어보시거나 지회로 전화 주세요.</div></div>`;
@@ -219,6 +228,8 @@ $("#cats").addEventListener("click", e => {
   if (q) cart.set(id, {name: p.name, qty: q}); else cart.delete(id);
   row.classList.toggle("on", q > 0);
   row.querySelector("output").textContent = q;
+  const g = row.closest(".grp"), k = g.querySelectorAll(".row.on").length;
+  g.querySelector(".sel").textContent = k ? k + "개 담음" : "";
   $("#cartN").textContent = cart.size + "개 품목";
   $("#cart").classList.toggle("show", cart.size > 0);
 });
@@ -251,7 +262,7 @@ $("#form").addEventListener("submit", async e => {
     });
     if (!r.ok) throw new Error(r.status);
     $("#sheet").classList.add("ok");
-    cart.clear(); document.querySelectorAll(".row.on").forEach(r => r.classList.remove("on"));
+    cart.clear(); document.querySelectorAll(".row.on").forEach(r => r.classList.remove("on")); document.querySelectorAll(".grp .sel").forEach(x => x.textContent = "");
     $("#cart").classList.remove("show"); f.reset();
   } catch (_) {
     fail("전송에 실패했습니다. 잠시 후 다시 시도하거나 지회로 전화 주세요.");
