@@ -32,29 +32,39 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .top .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
 .top .meta span{font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--sub)}
 .top .meta a{font-size:13px;font-weight:600;letter-spacing:.06em}
-.hero{padding:34px 24px 26px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.hero h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.15;color:#fff}
-.hero p{margin:0;font-size:15px;line-height:1.6;color:#A8A8AE}
-.hero .how{margin-top:6px;display:flex;gap:18px;font-size:13px;color:var(--sub)}
-.hero .how b{color:var(--blue);font-weight:700;margin-right:4px}
+.hero{padding:30px 24px 28px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.hero .big{font-size:92px;font-weight:700;line-height:.84;letter-spacing:-.015em;color:#fff}
+.hero .big i{font-style:normal;color:var(--blue)}
+.hero h1{margin:22px 0 0;font-size:20px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.hero p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--sub)}
+.hero .stat{margin-top:20px;display:flex;gap:22px}
+.hero .stat div{display:flex;flex-direction:column;gap:3px}
+.hero .stat b{font-size:30px;font-weight:600;line-height:.9;color:#fff}
+.hero .stat span{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--dim)}
 
-.sec{padding:40px 24px 0}
+.sec{padding:44px 24px 0}
 .sh{margin-bottom:14px;display:flex;align-items:center;gap:14px}
 .sh .no{font-size:56px;font-weight:600;line-height:.85;letter-spacing:-.01em;color:var(--blue)}
 .sh div{display:flex;flex-direction:column;gap:2px}
 .sh span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
 .sh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
 .list{border-bottom:1px solid var(--line)}
-.row{min-height:58px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.row .nm{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 0}
-.row .nm b{font-size:16px;font-weight:600;line-height:1.4;color:var(--ink)}
-.row .nm span{font-size:12px;color:var(--dim)}
-.row.on .nm b{color:#fff}
-.add{flex:none;height:44px;padding:0 2px 0 14px;border:0;background:transparent;color:var(--blue);font-size:14px;font-weight:700;cursor:pointer}
-.step{flex:none;display:none;align-items:center}
-.row.on .add{display:none}.row.on .step{display:flex}
-.step button{width:40px;height:44px;border:0;background:transparent;color:var(--blue);font-size:22px;font-weight:500;cursor:pointer}
-.step output{min-width:28px;text-align:center;font-size:22px;font-weight:600;color:#fff}
+.mid{padding:26px 0 10px;display:flex;align-items:baseline;justify-content:space-between}
+.sh+.mid{padding-top:4px}
+.mid b{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--blue)}
+.mid span{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--dim)}
+/* 소분류 목록 */
+.row{min-height:52px;border-top:1px solid var(--line);display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row .ix{font-size:15px;font-weight:600;color:#4A4A4F}
+.row .nm{min-width:0;padding:13px 0;font-size:16px;font-weight:500;line-height:1.4;color:#D1D1D6}
+.row .nm small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--dim)}
+.plus{width:40px;height:40px;display:flex;align-items:center;justify-content:flex-end}
+.plus svg{stroke:#5E5E64}
+.step{display:none;align-items:center}
+.step button{width:34px;height:40px;border:0;background:transparent;color:var(--blue);font-size:22px;cursor:pointer;padding:0}
+.step output{min-width:26px;text-align:center;font-size:22px;font-weight:600;color:#fff}
+.row.on .ix{color:var(--blue)}.row.on .nm{color:#fff;font-weight:700}
+.row.on .plus{display:none}.row.on .step{display:flex}
 .state{padding:18px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--sub)}
 
 .foot{padding:36px 24px 20px;display:flex;flex-direction:column;gap:6px}
@@ -95,16 +105,17 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="wrap">
   <header class="top">
     <a href="https://songpa-brief.pro/"><img src="logo.png" alt="카포스 서울특별시자동차전문정비사업조합 송파구지회"></a>
     <div class="meta cd"><span>PARTS MALL</span><a id="telTop" href="tel:024484550">02-448-4550</a></div>
   </header>
 
   <section class="hero">
-    <h1>회원 쇼핑몰</h1>
-    <p>필요한 품목을 담아 주문 요청을 보내면 지회에서 단가와 납기를 확인해 연락드립니다.</p>
-    <div class="how"><span><b class="cd">1</b>품목 담기</span><span><b class="cd">2</b>주문 요청</span><span><b class="cd">3</b>지회 연락</span></div>
+    <div class="big cd">PARTS<br><i>MALL</i></div>
+    <h1>회원 전용 부품 · 용품 주문</h1>
+    <p>담아서 요청하면 지회가 단가와 납기를 확인해 전화드립니다.</p>
+    <div class="stat"><div><b class="cd" id="stN">60</b><span class="cd">ITEMS</span></div><div><b class="cd" id="stC">3</b><span class="cd">GROUPS</span></div></div>
   </section>
 
   <main id="cats"><div class="sec"><div class="state">품목을 불러오는 중입니다…</div></div></main>
@@ -160,7 +171,7 @@ async function api(path) {
 async function load() {
   try {
     const [cats, prods, set] = await Promise.all([
-      api("product_categories?select=id,name&order=sort"),
+      api("product_categories?select=id,name,parent_id&order=sort"),
       api("products?select=id,category_id,name,spec,note,price_text&order=sort"),
       api("site_settings?select=tel"),
     ]);
@@ -170,17 +181,28 @@ async function load() {
       $("#telTop").textContent = tel; $("#telTop").href = "tel:" + tel.replace(/\D/g, "");
       $("#telFoot").textContent = "문의 " + tel;
     }
-    $("#cats").innerHTML = cats.map((c, i) => {
-      const items = prods.filter(p => p.category_id === c.id);
-      if (!items.length) return "";
+    const tops = cats.filter(c => !c.parent_id);
+    const kids = id => cats.filter(c => c.parent_id === id);
+    $("#stN").textContent = prods.length; $("#stC").textContent = cats.length - tops.length;
+    const row = (p, j) => {
+      const sub = [p.spec, p.price_text, p.note].filter(Boolean).join(" · ");
+      return `<div class="row" data-id="${p.id}"><span class="ix cd">${String(j).padStart(2, "0")}</span>
+        <div class="nm">${esc(p.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
+        <span class="plus" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6"><path d="M8 2v12M2 8h12"/></svg></span>
+        <div class="step"><button type="button" data-d="-1" aria-label="빼기">−</button><output class="cd">1</output><button type="button" data-d="1" aria-label="더하기">+</button></div></div>`;
+    };
+    $("#cats").innerHTML = tops.map((t, i) => {
+      let n = 0, total = 0;
+      const body = kids(t.id).map(m => {
+        const items = prods.filter(p => p.category_id === m.id);
+        if (!items.length) return "";
+        total += items.length;
+        return `<div class="mid"><b>${esc(m.name)}</b><span class="cd">${items.length}</span></div>
+          <div class="list">${items.map(p => row(p, ++n)).join("")}</div>`;
+      }).join("");
+      if (!total) return "";
       return `<section class="sec"><div class="sh"><span class="no cd">${String(i + 1).padStart(2, "0")}</span>
-        <div><span class="cd">${items.length} ITEMS</span><h2>${esc(c.name)}</h2></div></div>
-        <div class="list">${items.map(p => {
-          const sub = [p.spec, p.price_text, p.note].filter(Boolean).join(" · ");
-          return `<div class="row" data-id="${p.id}"><div class="nm"><b>${esc(p.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>
-            <button class="add" type="button">담기 +</button>
-            <div class="step"><button type="button" data-d="-1" aria-label="빼기">−</button><output class="cd">1</output><button type="button" data-d="1" aria-label="더하기">+</button></div></div>`;
-        }).join("")}</div></section>`;
+        <div><span class="cd">${total} ITEMS</span><h2>${esc(t.name)}</h2></div></div>${body}</section>`;
     }).join("");
   } catch (e) {
     $("#cats").innerHTML = `<div class="sec"><div class="state">품목을 불러오지 못했습니다. 잠시 후 다시 열어보시거나 지회로 전화 주세요.</div></div>`;
@@ -191,8 +213,8 @@ $("#cats").addEventListener("click", e => {
   const row = e.target.closest(".row"); if (!row) return;
   const id = row.dataset.id, p = products.find(x => x.id === id); if (!p) return;
   let q = cart.get(id)?.qty || 0;
-  if (e.target.closest(".add")) q = 1;
-  else if (e.target.dataset.d) q = Math.min(999, Math.max(0, q + Number(e.target.dataset.d)));
+  if (e.target.dataset.d) q = Math.min(999, Math.max(0, q + Number(e.target.dataset.d)));
+  else if (!q) q = 1;
   else return;
   if (q) cart.set(id, {name: p.name, qty: q}); else cart.delete(id);
   row.classList.toggle("on", q > 0);

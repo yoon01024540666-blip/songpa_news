@@ -9,7 +9,7 @@
 | notices | 카드뉴스 02 공지 (공지/교육/행사, 노출 기간) | 기간 내 읽기 | 전체 |
 | groupbuys | 공동구매 (목표·마감·현재 수량 자동 집계) | 게시분 읽기 | 전체 |
 | groupbuy_applications | 공동구매 신청 | 쓰기만 | 전체 |
-| product_categories / products | 쇼핑몰 품목 60종 | 게시분 읽기 | 전체 |
+| product_categories / products | 쇼핑몰 품목 60종 (대분류 → 중분류 parent_id → 품목) | 게시분 읽기 | 전체 |
 | order_requests | 쇼핑몰 주문 요청 | 쓰기만 | 전체 |
 | admins | 관리자 계정 목록 | ✕ | 읽기 |
 
