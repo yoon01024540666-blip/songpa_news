@@ -4,116 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0B">
-<title>CARPOS 송파구지회 회원 쇼핑몰</title>
-<meta name="description" content="서울특별시자동차전문정비사업조합 송파구지회 회원 전용 부품·용품 주문 요청">
+<title>CARPOS 송파구지회 PARTS MALL</title>
+<meta name="description" content="서울특별시자동차전문정비사업조합 송파구지회 회원 전용 부품·용품 주문과 공동구매">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CARPOS 송파구지회">
-<meta property="og:title" content="송파구지회 회원 쇼핑몰">
-<meta property="og:description" content="필요한 부품·용품을 담아 주문 요청하면 지회에서 연락드립니다.">
+<meta property="og:title" content="송파구지회 PARTS MALL">
+<meta property="og:description" content="회원 전용 부품·용품 주문과 공동구매">
 <meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
 <style>
-:root{--bg:#0A0A0B;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;--orange:#FF7A1A;
-  --l-ink:#0A0A0B;--l-body:#3A3A3F;--l-blue:#006E8C}
+:root{--bg:#0A0A0B;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;--orange:#FF7A1A;--l-body:#3A3A3F}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
   -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
-.wrap{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:120px}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:84px}
 .cd{font-family:'Barlow Condensed','Pretendard Variable',sans-serif}
 a{color:var(--blue);text-decoration:none}
-button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
-.top{padding:22px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
-.top img{width:88px;height:auto;display:block}
-.top .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
-.top .meta span{font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--sub)}
-.top .meta a{font-size:13px;font-weight:600;letter-spacing:.06em}
-.hero{padding:30px 24px 30px}
-.hero .big{font-size:92px;font-weight:700;line-height:.84;letter-spacing:-.015em;color:#fff}
-.hero .big i{font-style:normal;color:var(--blue)}
-/* 공동구매 */
-.gbx{background:var(--orange);color:#0A0A0B;padding:18px 0 26px}
-.gbx[hidden]{display:none}
-.gbx-h{padding:0 24px 14px;display:flex;justify-content:space-between;align-items:baseline}
-.gbx-h span{font-size:14px;font-weight:700;letter-spacing:.18em}
-.gbx-h span+span{letter-spacing:.06em;color:#5A2706}
-.gbx-img{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.gbx-img::-webkit-scrollbar{display:none}
-.gbx-img figure{flex:none;width:100%;margin:0;aspect-ratio:4/3;scroll-snap-align:start;scroll-snap-stop:always;background:#141416;position:relative;overflow:hidden}
-.gbx-img img{width:100%;height:100%;object-fit:cover;display:block}
-.ph{position:absolute;inset:0;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between}
-.ph b{font-size:120px;font-weight:700;line-height:.8;color:var(--orange)}
-.ph span{font-size:13px;font-weight:600;letter-spacing:.06em;color:#6E6E73}
-.gbx .dots{margin-top:12px;display:flex;justify-content:center;gap:6px}
-.gbx .dots i{width:6px;height:6px;border-radius:50%;background:rgba(10,10,11,.25)}
-.gbx .dots i.on{background:#0A0A0B}
-.gbx-body{padding:18px 24px 0;display:flex;flex-direction:column}
-.gbx .tag{display:flex;align-items:baseline;gap:8px}
-.gbx .tag b{font-size:22px;font-weight:700;line-height:1}
-.gbx .tag span{font-size:13px;font-weight:600;color:#5A2706}
-.gbx h2{margin:10px 0 0;font-size:23px;font-weight:800;line-height:1.3;letter-spacing:-.03em}
-.gbx p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#4A1F00}
-.price{margin-top:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.price s{font-size:14px;color:#6B2E05}
-.price b{font-size:42px;font-weight:700;line-height:.9}
-.price b small{font-family:'Pretendard Variable',sans-serif;font-size:16px;font-weight:700;margin-left:2px}
-.price em{font-style:normal;font-size:16px;font-weight:800;color:#fff}
-.prog{margin-top:16px;height:6px;background:rgba(10,10,11,.18)}
-.prog i{display:block;height:100%;background:#0A0A0B;transition:width .25s}
-.progt{margin-top:7px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3A1802}
-.qtyr{margin-top:20px;padding-top:6px;border-top:1px solid rgba(10,10,11,.25);display:flex;justify-content:space-between;align-items:center}
-.qtyr>span,.sum>span{font-size:14px;font-weight:700}
-.stp{display:flex;align-items:center}
-.stp button{width:44px;height:48px;border:0;background:transparent;color:#0A0A0B;font-size:26px;cursor:pointer;padding:0}
-.stp output{min-width:40px;text-align:center;font-size:28px;font-weight:700}
-.sum{display:flex;justify-content:space-between;align-items:baseline}
-.sum b{font-size:26px;font-weight:700}
-.gbgo{margin-top:16px;min-height:56px;border:0;background:#0A0A0B;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+/* 상단 */
+.bar{position:sticky;top:0;z-index:30;height:56px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.bar img{width:56px;height:auto;display:block}
+.bar .t{font-size:22px;font-weight:800;letter-spacing:.02em;color:#fff}
+.bar .t i{font-style:normal;color:var(--blue)}
+.bar .c{justify-self:end;height:44px;padding:0;border:0;background:transparent;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
+.bar .c.on{color:var(--blue)}
 
-.sec{padding:44px 24px 0}
-.sh{margin-bottom:14px;display:flex;align-items:center;gap:14px}
-.sh .no{font-size:56px;font-weight:600;line-height:.85;letter-spacing:-.01em;color:var(--blue)}
-.sh div{display:flex;flex-direction:column;gap:2px}
-.sh span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
-.sh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
-.list{border-bottom:1px solid var(--line)}
-.grps{border-bottom:1px solid var(--line)}
-.grp{border-top:1px solid var(--line)}
-.grp>summary{list-style:none;min-height:58px;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 공동구매 띠 */
+.gbw{background:var(--orange);color:#0A0A0B}
+.gbw[hidden]{display:none}
+.gbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gbs::-webkit-scrollbar{display:none}
+.gs{flex:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:150px 1fr;
+  border:0;padding:0;background:transparent;text-align:left;cursor:pointer}
+.gs .im{position:relative;background:#141416;min-height:172px;overflow:hidden}
+.gs .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gs .im b{position:absolute;left:12px;bottom:10px;font-size:64px;font-weight:800;line-height:.8;color:var(--orange)}
+.gs .in{padding:12px 14px 12px;display:flex;flex-direction:column;min-width:0}
+.gs .k{font-size:12px;font-weight:800;letter-spacing:.14em}
+.gs .nm{margin-top:4px;font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-.02em}
+.gs .p{margin-top:auto;padding-top:8px;font-size:30px;font-weight:800;line-height:1}
+.gs .p small{font-family:'Pretendard Variable',sans-serif;font-size:13px;font-weight:800;margin-left:1px}
+.gs .p s{display:block;margin-bottom:2px;font-family:'Pretendard Variable',sans-serif;font-size:12px;font-weight:500;color:#6B2E05}
+.gs .g{margin-top:8px;height:4px;background:rgba(10,10,11,.2)}
+.gs .g i{display:block;height:100%;background:#0A0A0B}
+.gs .m{margin-top:5px;display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+
+/* 대분류 블록 */
+.blk{padding:18px 16px 0;color:#0A0A0B;--bd:#0A0A0B}
+.blk:nth-of-type(3n+1){background:var(--blue)}
+.blk:nth-of-type(3n+2){background:#F2F2F2}
+.blk:nth-of-type(3n){background:#2C2C30;color:#fff;--bd:#fff}
+.blk h2{margin:0 0 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.blk h2 b{font-size:58px;font-weight:800;line-height:.82;letter-spacing:-.01em}
+.blk h2 span{flex:none;padding-bottom:3px;font-size:15px;font-weight:800}
+.grp{border-top:2px solid var(--bd)}
+.grp>summary{list-style:none;min-height:50px;display:flex;align-items:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .grp>summary::-webkit-details-marker{display:none}
-.grp>summary b{font-size:17px;font-weight:700;letter-spacing:-.02em;color:#fff}
-.grp>summary .n{font-size:15px;font-weight:600;color:var(--dim)}
-.grp>summary .sel{margin-left:auto;font-size:13px;font-weight:700;color:var(--blue)}
-.grp>summary svg{flex:none;stroke:#6E6E73;transition:transform .15s}
-.grp>summary .sel:empty+svg{margin-left:auto}
-.grp[open]>summary b{color:var(--blue)}
-.grp[open]>summary svg{transform:rotate(180deg)}
-.grp .list{border-bottom:0;margin-bottom:10px}
-/* 소분류 목록 */
-.row{min-height:52px;border-top:1px solid var(--line);display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.row .ix{font-size:15px;font-weight:600;color:#4A4A4F}
-.row .nm{min-width:0;padding:13px 0;font-size:16px;font-weight:500;line-height:1.4;color:#D1D1D6}
-.row .nm small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--dim)}
-.plus{width:40px;height:40px;display:flex;align-items:center;justify-content:flex-end}
-.plus svg{stroke:#5E5E64}
-.step{display:none;align-items:center}
-.step button{width:34px;height:40px;border:0;background:transparent;color:var(--blue);font-size:22px;cursor:pointer;padding:0}
-.step output{min-width:26px;text-align:center;font-size:22px;font-weight:600;color:#fff}
-.row.on .ix{color:var(--blue)}.row.on .nm{color:#fff;font-weight:700}
+.grp>summary b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.grp>summary .n{font-size:16px;font-weight:700;opacity:.5}
+.grp>summary .sel{margin-left:auto;font-size:13px;font-weight:800}
+.grp>summary .tg{width:20px;text-align:right;font-size:22px;font-weight:600;line-height:1}
+.grp>summary .sel:empty+.tg{margin-left:auto}
+.grp>summary .tg::before{content:"+"}
+.grp[open]>summary .tg::before{content:"−"}
+.blk .grp:last-child{border-bottom:0}
+.blk .end{height:18px}
+.items{margin:0 -16px;padding:0 16px;background:var(--bg)}
+.row{min-height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row .nm{flex:1;min-width:0;padding:12px 0;font-size:15px;font-weight:600;line-height:1.4;color:#E5E5EA}
+.plus{flex:none;width:40px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:flex-end;color:var(--blue);cursor:pointer}
+.step{flex:none;display:none;align-items:center}
+.step button{width:32px;height:44px;border:0;background:transparent;color:var(--blue);font-size:22px;cursor:pointer;padding:0}
+.step output{min-width:24px;text-align:center;font-size:20px;font-weight:800;color:var(--blue)}
+.row.on .nm{color:var(--blue);font-weight:700}
 .row.on .plus{display:none}.row.on .step{display:flex}
-.state{padding:18px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--sub)}
+.state{padding:24px 16px;font-size:14px;line-height:1.6;color:var(--sub)}
 
-.foot{padding:36px 24px 20px;display:flex;flex-direction:column;gap:6px}
+.foot{padding:30px 16px 20px;display:flex;flex-direction:column;gap:6px}
 .foot b{font-size:15px;font-weight:600;letter-spacing:.06em;color:#C7C7CC}
 .foot span{font-size:12px;color:var(--sub)}
 .foot a{margin-top:8px;font-size:14px;font-weight:600}
 
-/* 품목 상세 */
-.plus{border:0;background:transparent;padding:0;cursor:pointer}
+/* 하단 주문 바 */
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;transform:translateY(110%);transition:transform .2s}
+.cart.show{transform:none}
+.cart button{width:100%;max-width:480px;min-height:60px;padding:0 16px env(safe-area-inset-bottom);border:0;border-top:2px solid var(--blue);background:var(--bg);color:var(--blue);
+  display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800;cursor:pointer}
+.cart button span{font-size:14px;font-weight:700;color:#fff}
+
+/* 상세창 (품목 · 공동구매 공용) */
 .pv{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
 .pv.show{display:flex}
 .pvs{width:100%;max-width:480px;max-height:94vh;background:#141416;display:flex;flex-direction:column;overflow:hidden}
@@ -123,87 +109,81 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .pv-sl::-webkit-scrollbar{display:none}
 .pv-sl figure{flex:none;width:100%;margin:0;aspect-ratio:4/3;scroll-snap-align:start;background:#1C1C1F;position:relative;overflow:hidden}
 .pv-sl img{width:100%;height:100%;object-fit:cover;display:block}
-.pv .ph b{color:var(--blue)}
-.pv-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
+.ph{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.ph b{font-size:110px;font-weight:800;line-height:.8;color:var(--blue)}
+.pv.gb .ph b{color:var(--orange)}
+.ph span{font-size:13px;font-weight:600;letter-spacing:.06em;color:#6E6E73}
+.pv-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
 .pv-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px}
 .pv-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}.pv-dots i.on{background:#fff}
-.pv-b{padding:20px 24px 8px;display:flex;flex-direction:column}
-.pv-path{font-size:13px;font-weight:700;color:var(--blue)}
-.pv-b h3{margin:6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#fff}
+.pv-b{padding:18px 20px 8px;display:flex;flex-direction:column}
+.pv-path{font-size:13px;font-weight:800;color:var(--blue)}
+.pv.gb .pv-path{color:var(--orange)}
+.pv-b h3{margin:6px 0 0;font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#fff}
 .pv-b p{margin:10px 0 0;font-size:15px;line-height:1.65;color:#B4B4BA}
-.pv-kv{margin:18px 0 0;display:grid;grid-template-columns:56px 1fr;border-top:1px solid var(--line)}
+.pv-price{margin-top:14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pv-price s{font-size:14px;color:var(--dim)}
+.pv-price b{font-size:40px;font-weight:800;line-height:.9;color:#fff}
+.pv-price b small{font-family:'Pretendard Variable',sans-serif;font-size:15px;margin-left:2px}
+.pv-price em{font-style:normal;font-size:17px;font-weight:800;color:var(--orange)}
+.pv-g{margin-top:14px;height:5px;background:#2C2C30}.pv-g i{display:block;height:100%;background:var(--orange)}
+.pv-gm{margin-top:6px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--sub)}
+.pv-kv{margin:16px 0 0;display:grid;grid-template-columns:56px 1fr;border-top:1px solid var(--line)}
 .pv-kv dt,.pv-kv dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 .pv-kv dt{color:var(--dim)}.pv-kv dd{color:#E5E5EA}
-.pv-b .note2{margin-top:14px;font-size:12px;line-height:1.55;color:var(--dim)}
-.pv-f{flex:none;padding:12px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;background:#141416}
-.pv-f .stp button{color:#fff}.pv-f .stp output{color:#fff}
-.pv-go{flex:1;min-height:52px;border:0;background:var(--blue);color:#050607;font-size:16px;font-weight:800;cursor:pointer}
+.note2{margin-top:14px;font-size:12px;line-height:1.55;color:var(--dim)}
+.pv-f{flex:none;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;background:#141416}
+.pv-f .stp{display:flex;align-items:center}
+.pv-f .stp button{width:40px;height:48px;border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer;padding:0}
+.pv-f .stp output{min-width:34px;text-align:center;font-size:24px;font-weight:800;color:#fff}
+.pv-go{flex:1;min-height:52px;border:0;background:var(--blue);color:#050607;font-size:16px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pv-go small{font-size:12px;font-weight:700;opacity:.75}
+.pv.gb .pv-go{background:var(--orange)}
 
-/* 하단 주문 바 */
-.cart{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;transform:translateY(110%);transition:transform .2s}
-.cart.show{transform:none}
-.cart button{width:100%;max-width:480px;min-height:64px;padding:0 24px calc(env(safe-area-inset-bottom));border:0;background:var(--blue);color:#050607;
-  display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800;cursor:pointer}
-.cart button span{font-size:14px;font-weight:700;color:#06262F}
-
-/* 주문 요청창 */
+/* 주문 · 신청 양식 */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.72);display:none;align-items:flex-end;justify-content:center}
 .ov.show{display:flex}
-.sheet{width:100%;max-width:480px;background:#fff;color:var(--l-ink);padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
+.sheet{width:100%;max-width:480px;background:#fff;color:#0A0A0B;padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
 .sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.sheet .hd span{font-size:12px;font-weight:800;color:var(--l-blue)}
-.sheet.gb .hd span{color:#C2410C}.sheet.gb .go{background:#C2410C}
+.sheet .hd span{font-size:12px;font-weight:800;color:#006E8C}
+.sheet.gb .hd span{color:#C2410C}
 .sheet .hd b{display:block;margin-top:4px;font-size:20px;font-weight:800;letter-spacing:-.02em}
 .sheet .x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;cursor:pointer}
 .picked{margin:0;padding:0;list-style:none;border-top:1px solid #E5E5EA}
 .picked li{padding:10px 0;border-bottom:1px solid #E5E5EA;display:flex;justify-content:space-between;gap:12px;font-size:15px}
-.picked li span{color:var(--dim);font-size:13px}
 .picked li b{flex:none;font-weight:700}
 .sheet form{display:flex;flex-direction:column;gap:12px;margin:0}
 .sheet label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--l-body)}
 .sheet input,.sheet textarea{min-height:48px;padding:12px;border:1px solid #C7C7CC;border-radius:0;font-size:16px;font-family:inherit;width:100%;resize:vertical}
-.go{margin-top:4px;min-height:52px;border:0;background:var(--l-ink);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.go{margin-top:4px;min-height:52px;border:0;background:#0A0A0B;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.sheet.gb .go{background:#C2410C}
 .go:disabled{opacity:.5}
 .note{font-size:12px;line-height:1.5;color:var(--dim)}
 .err{font-size:13px;color:#B42318;display:none}
 .done{display:none;padding:8px 0 4px;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .done b{font-size:18px;font-weight:800}.done p{margin:0;font-size:14px;color:var(--l-body)}
-.done button{margin-top:6px;width:100%;min-height:48px;border:1px solid var(--l-ink);background:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.done button{margin-top:6px;width:100%;min-height:48px;border:1px solid #0A0A0B;background:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .sheet.ok form,.sheet.ok .picked{display:none}.sheet.ok .done{display:flex}
 </style>
 </head>
 <body>
-<div class="wrap" id="wrap">
-  <header class="top">
+<div class="wrap">
+  <header class="bar">
     <a href="https://songpa-brief.pro/"><img src="logo.png" alt="카포스 서울특별시자동차전문정비사업조합 송파구지회"></a>
-    <div class="meta cd"><span>PARTS MALL</span><a id="telTop" href="tel:024484550">02-448-4550</a></div>
+    <span class="t cd">PARTS <i>MALL</i></span>
+    <button class="c cd" type="button" id="barCart">담음 0</button>
   </header>
 
-  <section class="hero"><div class="big cd">PARTS<br><i>MALL</i></div></section>
-
-  <section class="gbx" id="gbx" hidden>
-    <div class="gbx-h cd"><span>GROUP BUY</span><span id="gbPage"></span></div>
-    <div class="gbx-img" id="gbImgs"></div>
-    <div class="dots" id="gbDots"></div>
-    <div class="gbx-body">
-      <div class="tag"><b class="cd" id="gbD"></b><span id="gbEnd"></span></div>
-      <h2 id="gbName"></h2>
-      <p id="gbDesc"></p>
-      <div class="price"><s id="gbReg"></s><b class="cd" id="gbSale"></b><em class="cd" id="gbOff"></em></div>
-      <div class="prog"><i id="gbBar"></i></div>
-      <div class="progt"><span id="gbCur"></span><span class="cd" id="gbPct"></span></div>
-      <div class="qtyr"><span>수량</span><div class="stp"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><output class="cd" id="gbQ">1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div></div>
-      <div class="sum"><span>합계</span><b class="cd" id="gbSum"></b></div>
-      <button class="gbgo" type="button" id="gbGo">공동구매 신청</button>
-    </div>
+  <section class="gbw" id="gbw" hidden aria-label="공동구매">
+    <div class="gbs" id="gbs"></div>
   </section>
 
-  <main id="cats"><div class="sec"><div class="state">품목을 불러오는 중입니다…</div></div></main>
+  <main id="cats"><div class="state">품목을 불러오는 중입니다…</div></main>
 
   <footer class="foot">
     <b class="cd">CARPOS SONGPA</b>
     <span>서울특별시자동차전문정비사업조합 송파구지회</span>
-    <span id="telFoot">문의 02-448-4550</span>
+    <span id="telFoot">문의 <a href="tel:024484550">02-448-4550</a></span>
     <a href="https://songpa-brief.pro/">← 오늘의 모닝 브리핑</a>
   </footer>
 </div>
@@ -215,13 +195,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
     <div class="pv-scroll">
       <div class="pv-img"><div class="pv-sl" id="pvImgs"></div><div class="pv-dots" id="pvDots"></div>
         <button class="pv-x" type="button" id="pvX" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#fff" stroke-width="2"/></svg></button></div>
-      <div class="pv-b">
-        <span class="pv-path" id="pvPath"></span>
-        <h3 id="pvName"></h3>
-        <p id="pvDesc"></p>
-        <dl class="pv-kv" id="pvKv"></dl>
-        <div class="note2">차종·연식을 주문 요청사항에 적어 주시면 맞는 규격으로 준비합니다.</div>
-      </div>
+      <div class="pv-b" id="pvBody"></div>
     </div>
     <div class="pv-f">
       <div class="stp" id="pvStp"><button type="button" data-p="-1" aria-label="수량 빼기">−</button><output class="cd" id="pvQ">1</output><button type="button" data-p="1" aria-label="수량 더하기">+</button></div>
@@ -240,7 +214,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
     <form id="form" novalidate>
       <label>상호<input name="shop" autocomplete="organization" maxlength="60" placeholder="예: 송파모터스"></label>
       <label>연락처<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
-      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="차종·규격·희망 수령일 등"></textarea></label>
+      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="차종·연식·규격·희망 수령일 등"></textarea></label>
       <div class="err" id="err"></div>
       <button class="go" type="submit" id="go">주문 요청 보내기</button>
       <div class="note">결제는 지회와 통화 후 진행됩니다. 남겨주신 연락처는 주문 확인 용도로만 씁니다.</div>
@@ -259,53 +233,56 @@ const SB_KEY = "sb_publishable__4CPefprBJN75B11TKW7CA_WXYBMf9-";
 const H = {apikey: SB_KEY, Authorization: "Bearer " + SB_KEY};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cart = new Map();   // product id -> {name, cat, qty}
-let products = [], allCats = [];
+const won = n => n == null ? "" : Number(n).toLocaleString("ko-KR");
+const pad = n => String(n).padStart(2, "0");
+const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const WD = ["일","월","화","수","목","금","토"];
+const EN = {"수입차 부품": "IMPORT", "국산차 부품": "DOMESTIC", "기타 판매": "SUPPLIES"};
+const PLUS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v12M2 8h12"/></svg>';
+
+const cart = new Map();       // product id -> {name, qty}
+let products = [], cats = [], gbs = [];
+let mode = "order", gi = 0, pv = null, pvQ = 1;   // pv = {kind:'p'|'gb', id}
 
 async function api(path) {
   const r = await fetch(SB_URL + "/rest/v1/" + path, {headers: H});
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
+async function post(table, body) {
+  const r = await fetch(SB_URL + "/rest/v1/" + table, {
+    method: "POST", headers: {...H, "Content-Type": "application/json", Prefer: "return=minimal"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(r.status);
+}
 
-async function load() {
+/* ---------- 품목 ---------- */
+async function loadProducts() {
   try {
-    const [cats, prods, set] = await Promise.all([
+    const [c, p, set] = await Promise.all([
       api("product_categories?select=id,name,parent_id&order=sort"),
       api("products?select=id,category_id,name,spec,note,price_text,description,images,image_url&order=sort"),
       api("site_settings?select=tel"),
     ]);
-    products = prods; allCats = cats;
+    cats = c; products = p;
     const tel = set[0]?.tel;
-    if (tel) {
-      $("#telTop").textContent = tel; $("#telTop").href = "tel:" + tel.replace(/\D/g, "");
-      $("#telFoot").textContent = "문의 " + tel;
-    }
-    const tops = cats.filter(c => !c.parent_id);
-    const kids = id => cats.filter(c => c.parent_id === id);
-        const row = (p, j) => {
-      const sub = [p.spec, p.price_text, p.note].filter(Boolean).join(" · ");
-      return `<div class="row" data-id="${p.id}" data-n="${j}"><span class="ix cd">${String(j).padStart(2, "0")}</span>
-        <div class="nm">${esc(p.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
-        <button class="plus" type="button" aria-label="바로 담기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6"><path d="M8 2v12M2 8h12"/></svg></button>
-        <div class="step"><button type="button" data-d="-1" aria-label="빼기">−</button><output class="cd">1</output><button type="button" data-d="1" aria-label="더하기">+</button></div></div>`;
-    };
+    if (tel) $("#telFoot").innerHTML = `문의 <a href="tel:${tel.replace(/\D/g, "")}">${esc(tel)}</a>`;
+    const tops = cats.filter(x => !x.parent_id);
     $("#cats").innerHTML = tops.map((t, i) => {
-      let n = 0, total = 0;
-      const body = kids(t.id).map(m => {
-        const items = prods.filter(p => p.category_id === m.id);
+      let total = 0;
+      const body = cats.filter(x => x.parent_id === t.id).map(m => {
+        const items = products.filter(x => x.category_id === m.id);
         if (!items.length) return "";
         total += items.length;
-        return `<details class="grp"><summary><b>${esc(m.name)}</b><span class="n cd">${items.length}</span><span class="sel"></span>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="1.6"><path d="M2 5l5 5 5-5"/></svg></summary>
-          <div class="list">${items.map(p => row(p, ++n)).join("")}</div></details>`;
+        return `<details class="grp"><summary><b>${esc(m.name)}</b><span class="n cd">${items.length}</span><span class="sel"></span><span class="tg cd"></span></summary>
+          <div class="items">${items.map(x => `<div class="row" data-id="${x.id}"><div class="nm">${esc(x.name)}</div>
+            <button class="plus" type="button" aria-label="${esc(x.name)} 바로 담기">${PLUS}</button>
+            <div class="step"><button type="button" data-d="-1" aria-label="빼기">−</button><output class="cd">1</output><button type="button" data-d="1" aria-label="더하기">+</button></div></div>`).join("")}</div></details>`;
       }).join("");
       if (!total) return "";
-      return `<section class="sec"><div class="sh"><span class="no cd">${String(i + 1).padStart(2, "0")}</span>
-        <div><span class="cd">${total} ITEMS</span><h2>${esc(t.name)}</h2></div></div><div class="grps">${body}</div></section>`;
+      return `<section class="blk"><h2><b class="cd">${EN[t.name] || pad(i + 1)}</b><span>${esc(t.name)} <span class="cd">${total}</span></span></h2>${body}<div class="end"></div></section>`;
     }).join("");
   } catch (e) {
-    $("#cats").innerHTML = `<div class="sec"><div class="state">품목을 불러오지 못했습니다. 잠시 후 다시 열어보시거나 지회로 전화 주세요.</div></div>`;
+    $("#cats").innerHTML = `<div class="state">품목을 불러오지 못했습니다. 잠시 후 다시 열어보시거나 지회로 전화 주세요.</div>`;
   }
 }
 
@@ -320,6 +297,7 @@ function setQty(id, q) {
     g.querySelector(".sel").textContent = k ? k + "개 담음" : "";
   }
   $("#cartN").textContent = cart.size + "개 품목";
+  $("#barCart").textContent = "담음 " + cart.size; $("#barCart").classList.toggle("on", cart.size > 0);
   $("#cart").classList.toggle("show", cart.size > 0);
 }
 $("#cats").addEventListener("click", e => {
@@ -328,106 +306,102 @@ $("#cats").addEventListener("click", e => {
   if (e.target.closest(".plus")) return setQty(id, 1);
   const d = e.target.closest("[data-d]");
   if (d) return setQty(id, q + Number(d.dataset.d));
-  openPV(id, row.dataset.n);
+  openProduct(id);
 });
 
-/* ---------- 품목 상세 ---------- */
-let pvId = null, pvQ = 1;
-function openPV(id, n) {
-  const p = products.find(x => x.id === id); if (!p) return;
-  pvId = id; pvQ = cart.get(id)?.qty || 1;
-  const mid = allCats.find(c => c.id === p.category_id), top = mid && allCats.find(c => c.id === mid.parent_id);
-  const imgs = (p.images && p.images.length ? p.images : (p.image_url ? [p.image_url] : []));
+/* ---------- 공동구매 ---------- */
+async function loadGB(keep) {
+  try {
+    gbs = await api("groupbuys?select=id,name,description,regular_price,sale_price,unit,goal,ends_on,image_url,images,cur_count,cur_offset&ends_on=gte." + todayKST() + "&order=ends_on");
+  } catch (_) { gbs = []; }
+  $("#gbw").hidden = !gbs.length;
+  if (!gbs.length) return;
+  const left = keep ? $("#gbs").scrollLeft : 0;
+  $("#gbs").innerHTML = gbs.map((g, i) => {
+    const cur = (g.cur_count || 0) + (g.cur_offset || 0), pct = Math.min(100, Math.round(cur / g.goal * 100));
+    const img = (g.images && g.images[0]) || g.image_url;
+    const reg = g.regular_price, sale = g.sale_price;
+    return `<button class="gs" type="button" data-i="${i}">
+      <div class="im">${img ? `<img src="${esc(img)}" alt="" loading="${i ? "lazy" : "eager"}">` : `<b class="cd">${pad(i + 1)}</b>`}</div>
+      <div class="in"><span class="k cd">GROUP BUY · ${dday(g.ends_on)}</span><span class="nm">${esc(g.name)}</span>
+        <span class="p cd">${reg && sale && reg > sale ? `<s>${won(reg)}원</s>` : ""}${sale ? `${won(sale)}<small>원</small>` : `<small>가격 문의</small>`}</span>
+        <span class="g"><i style="width:${pct}%"></i></span>
+        <span class="m"><span>${cur}/${g.goal}${esc(g.unit || "개")} · ${pct}%</span><span class="cd">${gbs.length > 1 ? `${i + 1}/${gbs.length} ›` : "신청 ›"}</span></span></div></button>`;
+  }).join("");
+  $("#gbs").scrollLeft = left;
+}
+const dday = d => { const n = Math.round((Date.parse(d) - Date.parse(todayKST())) / 864e5); return n ? "D-" + n : "D-DAY"; };
+$("#gbs").addEventListener("click", e => { const s = e.target.closest(".gs"); if (s) openGB(Number(s.dataset.i)); });
+
+/* ---------- 상세창 ---------- */
+function fillImages(imgs, label) {
   $("#pvImgs").innerHTML = imgs.length
-    ? imgs.map((u, i) => `<figure><img src="${esc(u)}" alt="${esc(p.name)} 사진 ${i + 1}"></figure>`).join("")
-    : `<figure><div class="ph"><b class="cd">${String(n).padStart(2, "0")}</b><span>이미지 준비 중</span></div></figure>`;
+    ? imgs.map((u, i) => `<figure><img src="${esc(u)}" alt="사진 ${i + 1}"></figure>`).join("")
+    : `<figure><div class="ph"><b class="cd">${label}</b><span>이미지 준비 중</span></div></figure>`;
   $("#pvDots").innerHTML = imgs.length > 1 ? imgs.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("") : "";
   $("#pvImgs").scrollLeft = 0;
-  $("#pvPath").textContent = [top?.name, mid?.name].filter(Boolean).join(" · ");
-  $("#pvName").textContent = p.name;
-  $("#pvDesc").textContent = p.description || ""; $("#pvDesc").hidden = !p.description;
+}
+function showPV() { $("#pv").classList.add("show"); $("#pv").setAttribute("aria-hidden", "false"); $("#pv .pv-scroll").scrollTop = 0; }
+function closePV() { $("#pv").classList.remove("show"); $("#pv").setAttribute("aria-hidden", "true"); }
+
+function openProduct(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  pv = {kind: "p", id}; pvQ = cart.get(id)?.qty || 1;
+  const mid = cats.find(c => c.id === p.category_id), top = mid && cats.find(c => c.id === mid.parent_id);
+  const same = products.filter(x => x.category_id === p.category_id);
+  fillImages(p.images?.length ? p.images : (p.image_url ? [p.image_url] : []), pad(same.indexOf(p) + 1));
   const kv = [["규격", p.spec || "차종별 상이"], ["가격", p.price_text || "주문 후 안내"]];
   if (p.note) kv.push(["비고", p.note]);
-  $("#pvKv").innerHTML = kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
-  $("#pvGo").textContent = cart.has(id) ? "수량 변경" : "담기";
-  $("#pvQ").textContent = pvQ;
-  $("#pv").classList.add("show"); $("#pv").setAttribute("aria-hidden", "false");
-  $("#pv .pv-scroll").scrollTop = 0;
+  $("#pvBody").innerHTML = `<span class="pv-path">${esc([top?.name, mid?.name].filter(Boolean).join(" · "))}</span>
+    <h3 id="pvName">${esc(p.name)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ""}
+    <dl class="pv-kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    <div class="note2">차종·연식을 주문 요청사항에 적어 주시면 맞는 규격으로 준비합니다.</div>`;
+  $("#pv").classList.remove("gb");
+  updPV(); showPV();
 }
-function closePV() { $("#pv").classList.remove("show"); $("#pv").setAttribute("aria-hidden", "true"); }
+function openGB(i) {
+  const g = gbs[i]; if (!g) return;
+  gi = i; pv = {kind: "gb", id: g.id}; pvQ = 1;
+  const cur = (g.cur_count || 0) + (g.cur_offset || 0), pct = Math.min(100, Math.round(cur / g.goal * 100));
+  const e = new Date(g.ends_on + "T00:00:00"), reg = g.regular_price, sale = g.sale_price, u = esc(g.unit || "개");
+  fillImages(g.images?.length ? g.images : (g.image_url ? [g.image_url] : []), pad(i + 1));
+  $("#pvBody").innerHTML = `<span class="pv-path cd" style="letter-spacing:.12em">GROUP BUY · ${dday(g.ends_on)} · ${e.getMonth() + 1}.${e.getDate()}(${WD[e.getDay()]}) 마감</span>
+    <h3 id="pvName">${esc(g.name)}</h3>${g.description ? `<p>${esc(g.description)}</p>` : ""}
+    <div class="pv-price">${reg && sale && reg > sale ? `<s>${won(reg)}원</s>` : ""}<b class="cd">${sale ? `${won(sale)}<small>원</small>` : `<small>가격 문의</small>`}</b>${reg && sale && reg > sale ? `<em class="cd">${Math.round((1 - sale / reg) * 100)}%</em>` : ""}</div>
+    <div class="pv-g"><i style="width:${pct}%"></i></div>
+    <div class="pv-gm"><span>목표 ${g.goal}${u} 중 ${cur}${u} 신청</span><span class="cd">${pct}%</span></div>`;
+  $("#pv").classList.add("gb");
+  updPV(); showPV();
+}
+function updPV() {
+  $("#pvQ").textContent = pvQ;
+  if (pv.kind === "p") { $("#pvGo").textContent = cart.has(pv.id) ? "수량 변경" : "담기"; return; }
+  const g = gbs[gi];
+  $("#pvGo").innerHTML = `공동구매 신청<small>${g.sale_price ? "합계 " + won(g.sale_price * pvQ) + "원" : "가격 문의"}</small>`;
+}
 $("#pvX").onclick = closePV;
 $("#pv").addEventListener("click", e => { if (e.target.id === "pv") closePV(); });
 $("#pvStp").addEventListener("click", e => {
   const b = e.target.closest("[data-p]"); if (!b) return;
-  pvQ = Math.min(999, Math.max(1, pvQ + Number(b.dataset.p))); $("#pvQ").textContent = pvQ;
+  pvQ = Math.min(999, Math.max(1, pvQ + Number(b.dataset.p))); updPV();
 });
 $("#pvImgs").addEventListener("scroll", () => {
   const el = $("#pvImgs"), i = Math.round(el.scrollLeft / el.clientWidth);
   document.querySelectorAll("#pvDots i").forEach((d, k) => d.classList.toggle("on", k === i));
 }, {passive: true});
-$("#pvGo").onclick = () => { setQty(pvId, pvQ); closePV(); };
-
-/* ---------- 공동구매 ---------- */
-let gbs = [], gi = 0, gq = 1, mode = "order";
-const won = n => n == null ? "" : Number(n).toLocaleString("ko-KR");
-const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-const WD = ["일","월","화","수","목","금","토"];
-async function loadGB(keep) {
-  try {
-    gbs = await api("groupbuys?select=id,name,description,regular_price,sale_price,unit,goal,ends_on,image_url,cur_count,cur_offset&ends_on=gte." + todayKST() + "&order=ends_on");
-  } catch (_) { gbs = []; }
-  if (!gbs.length) { $("#gbx").hidden = true; return; }
-  $("#gbx").hidden = false;
-  if (!keep) {
-    $("#gbImgs").innerHTML = gbs.map((g, i) => `<figure>${g.image_url
-      ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="${i ? "lazy" : "eager"}">`
-      : `<div class="ph"><b class="cd">${String(i + 1).padStart(2, "0")}</b><span>이미지 준비 중</span></div>`}</figure>`).join("");
-    $("#gbDots").innerHTML = gbs.length > 1 ? gbs.map(() => "<i></i>").join("") : "";
-    gi = 0;
-  }
-  showGB(gi, keep);
-}
-function showGB(i, keepQty) {
-  gi = i; const g = gbs[i]; if (!g) return;
-  if (!keepQty) gq = 1;
-  const cur = (g.cur_count || 0) + (g.cur_offset || 0), pct = Math.min(100, Math.round(cur / g.goal * 100));
-  const dd = Math.round((Date.parse(g.ends_on) - Date.parse(todayKST())) / 864e5), e = new Date(g.ends_on + "T00:00:00");
-  $("#gbPage").textContent = gbs.length > 1 ? `${i + 1} / ${gbs.length}` : "";
-  $("#gbD").textContent = dd ? "D-" + dd : "D-DAY";
-  $("#gbEnd").textContent = `${e.getMonth() + 1}.${e.getDate()}(${WD[e.getDay()]}) 마감`;
-  $("#gbName").textContent = g.name;
-  $("#gbDesc").textContent = g.description || ""; $("#gbDesc").hidden = !g.description;
-  const sale = g.sale_price, reg = g.regular_price;
-  $("#gbReg").textContent = reg && sale && reg > sale ? won(reg) + "원" : "";
-  $("#gbSale").innerHTML = sale ? `${won(sale)}<small>원</small>` : `<small>가격 문의</small>`;
-  $("#gbOff").textContent = reg && sale && reg > sale ? Math.round((1 - sale / reg) * 100) + "%" : "";
-  $("#gbBar").style.width = pct + "%";
-  $("#gbCur").textContent = `목표 ${g.goal}${g.unit || "개"} 중 ${cur}${g.unit || "개"} 신청`;
-  $("#gbPct").textContent = pct + "%";
-  document.querySelectorAll("#gbDots i").forEach((d, k) => d.classList.toggle("on", k === i));
-  updQ();
-}
-function updQ() {
-  const g = gbs[gi]; $("#gbQ").textContent = gq;
-  $("#gbSum").textContent = g.sale_price ? won(g.sale_price * gq) + "원" : "문의";
-}
-$("#gbImgs").addEventListener("scroll", () => {
-  const el = $("#gbImgs"), i = Math.round(el.scrollLeft / el.clientWidth);
-  if (i !== gi && gbs[i]) showGB(i);
-}, {passive: true});
-document.querySelector("#gbx .stp").addEventListener("click", e => {
-  const d = Number(e.target.dataset.q); if (!d) return;
-  gq = Math.min(999, Math.max(1, gq + d)); updQ();
-});
-$("#gbGo").onclick = () => {
-  const g = gbs[gi]; mode = "gb";
+$("#pvGo").onclick = () => {
+  if (pv.kind === "p") { setQty(pv.id, pvQ); closePV(); return; }
+  const g = gbs[gi]; mode = "gb"; closePV();
+  $("#sheet").classList.add("gb");
   $("#sheetKind").textContent = "공동구매 신청"; $("#sheetTitle").textContent = g.name;
-  $("#picked").innerHTML = `<li>수량<b>${gq}${esc(g.unit || "개")}</b></li><li>합계<b>${$("#gbSum").textContent}</b></li>`;
+  $("#picked").innerHTML = `<li>수량<b>${pvQ}${esc(g.unit || "개")}</b></li><li>합계<b>${g.sale_price ? won(g.sale_price * pvQ) + "원" : "문의"}</b></li>`;
   $("#go").textContent = "공동구매 신청하기"; $("#doneT").textContent = "공동구매 신청이 접수됐습니다";
-  $("#sheet").classList.add("gb"); showSheet();
+  showSheet();
 };
 
-function openSheet() {
+/* ---------- 주문 · 신청 양식 ---------- */
+function openOrder() {
+  if (!cart.size) return;
   mode = "order"; $("#sheet").classList.remove("gb");
   $("#sheetKind").textContent = "주문 요청"; $("#sheetTitle").textContent = "담은 품목";
   $("#go").textContent = "주문 요청 보내기"; $("#doneT").textContent = "주문 요청이 접수됐습니다";
@@ -439,9 +413,12 @@ function showSheet() {
   $("#ov").classList.add("show"); $("#ov").setAttribute("aria-hidden", "false");
 }
 function closeSheet() { $("#ov").classList.remove("show"); $("#ov").setAttribute("aria-hidden", "true"); }
-$("#openSheet").onclick = openSheet;
+$("#openSheet").onclick = openOrder;
+$("#barCart").onclick = openOrder;
 $("#closeSheet").onclick = closeSheet;
+$("#doneBtn").onclick = closeSheet;
 $("#ov").addEventListener("click", e => { if (e.target.id === "ov") closeSheet(); });
+$("#form").addEventListener("input", () => { $("#err").style.display = "none"; });
 
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
@@ -454,33 +431,21 @@ $("#form").addEventListener("submit", async e => {
   $("#go").disabled = true;
   try {
     if (mode === "gb") {
-      const r = await fetch(SB_URL + "/rest/v1/groupbuy_applications", {
-        method: "POST",
-        headers: {...H, "Content-Type": "application/json", Prefer: "return=minimal"},
-        body: JSON.stringify({groupbuy_id: gbs[gi].id, shop_name: shop, tel, qty: gq, memo: memo || null}),
-      });
-      if (!r.ok) throw new Error(r.status);
-      $("#sheet").classList.add("ok"); f.reset(); gq = 1; loadGB(true);
-      return;
+      await post("groupbuy_applications", {groupbuy_id: gbs[gi].id, shop_name: shop, tel, qty: pvQ, memo: memo || null});
+      loadGB(true);
+    } else {
+      const items = [...cart.entries()].map(([id, v]) => ({product_id: id, name: v.name, qty: v.qty}));
+      await post("order_requests", {shop_name: shop, tel, memo: memo || null, items});
+      [...cart.keys()].forEach(id => setQty(id, 0));
     }
-    const items = [...cart.entries()].map(([id, v]) => ({product_id: id, name: v.name, qty: v.qty}));
-    const r = await fetch(SB_URL + "/rest/v1/order_requests", {
-      method: "POST",
-      headers: {...H, "Content-Type": "application/json", Prefer: "return=minimal"},
-      body: JSON.stringify({shop_name: shop, tel, memo: memo || null, items}),
-    });
-    if (!r.ok) throw new Error(r.status);
-    $("#sheet").classList.add("ok");
-    cart.clear(); document.querySelectorAll(".row.on").forEach(r => r.classList.remove("on")); document.querySelectorAll(".grp .sel").forEach(x => x.textContent = "");
-    $("#cart").classList.remove("show"); f.reset();
+    $("#sheet").classList.add("ok"); f.reset();
   } catch (_) {
     fail("전송에 실패했습니다. 잠시 후 다시 시도하거나 지회로 전화 주세요.");
   } finally { $("#go").disabled = false; }
 });
-$("#form").addEventListener("input", () => { $("#err").style.display = "none"; });
-$("#doneBtn").onclick = closeSheet;
-load();
+
 loadGB();
+loadProducts();
 </script>
 </body>
 </html>
