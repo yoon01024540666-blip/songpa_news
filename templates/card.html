@@ -193,10 +193,10 @@ details[open] .chev{transform:rotate(180deg)}
   <div class="gb-h"><span class="t"><span class="cd">GROUP BUY</span><b>공동구매 진행 현황</b></span><span class="n cd">진행 {{ groupbuys|length }}건</span></div>
   <div class="hs" id="gbList">
   {% for g in groupbuys %}
-    <button type="button" class="gbi" data-gb="{{ loop.index0 }}">
+    <button type="button" class="gbi" data-gb="{{ loop.index0 }}" data-id="{{ g.id }}">
       <span class="r1"><span class="nm">{{ g.name }}</span><span class="pc cd" style="color:{{ g.color }}">{{ g.pct }}%</span></span>
       <span class="bar"><i style="width:{{ g.pct }}%;background:{{ g.color }}"></i></span>
-      <span class="r3">{{ g.dday }} · {{ g.cur }}/{{ g.goal }}개 · ~{{ g.until }} 마감</span>
+      <span class="r3">{{ g.dday }} · <span class="cnt">{{ g.cur }}/{{ g.goal }}{{ g.unit }}</span> · ~{{ g.until }} 마감</span>
     </button>
   {% endfor %}
   </div>
@@ -292,7 +292,7 @@ details[open] .chev{transform:rotate(180deg)}
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
     <div class="hd"><div><span>공동구매 신청</span><b id="sh-name"></b></div>
       <button type="button" class="x" id="sh-close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A3A3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <dl class="kv"><dt>기간</dt><dd id="sh-until"></dd><dt>가격</dt><dd><s id="sh-price"></s> → <em id="sh-sale"></em></dd></dl>
+    <dl class="kv"><dt>기간</dt><dd id="sh-until"></dd><dt>가격</dt><dd><s id="sh-price"></s><span id="sh-arrow"> → </span><em id="sh-sale"></em></dd></dl>
     <div class="g"><span class="bar"><i id="sh-bar"></i></span><div><span id="sh-cnt"></span><b class="cd" id="sh-pct"></b></div></div>
     <form id="sh-form" novalidate>
       <label>상호명<input type="text" name="shop" id="f-shop" autocomplete="organization" placeholder="예: 송파모터스"></label>
@@ -308,7 +308,26 @@ details[open] .chev{transform:rotate(180deg)}
 <script>
 (function(){
   var GB = {{ groupbuys_json|safe }};
-  var APPLY_URL = {{ apply_url_json|safe }};
+  var APPLY_URL = {{ apply_url_json|safe }}, SB = {{ sb_json|safe }};
+  var H = { apikey: SB.key, Authorization: 'Bearer ' + SB.key };
+  function tone(p, light){ return p >= 75 ? (light ? '#C2410C' : '#FF7A1A') : p >= 40 ? (light ? '#0083A8' : '#22B8E0') : '#8E8E93'; }
+  function setCount(g, cur){
+    g.cur = cur; g.pct = Math.min(100, Math.round(cur / Math.max(1, g.goal) * 100)); g.lcolor = tone(g.pct, true);
+    var b = document.querySelector('.gbi[data-id="' + g.id + '"]'); if (!b) return;
+    var c = tone(g.pct, false), pc = b.querySelector('.pc'), bar = b.querySelector('.bar i');
+    pc.textContent = g.pct + '%'; pc.style.color = c; bar.style.width = g.pct + '%'; bar.style.background = c;
+    b.querySelector('.cnt').textContent = cur + '/' + g.goal + g.unit;
+  }
+  // 아침에 만든 페이지라도 열 때마다 신청 현황을 최신으로
+  var liveIds = GB.filter(function(g){ return g.live; }).map(function(g){ return g.id; });
+  function refresh(){
+    if (!liveIds.length) return;
+    fetch(SB.url + '/rest/v1/groupbuys?select=id,cur_count,cur_offset&id=in.(' + liveIds.join(',') + ')', { headers: H })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rows){ rows.forEach(function(x){ GB.forEach(function(g){ if (g.id === x.id) setCount(g, (x.cur_count || 0) + (x.cur_offset || 0)); }); }); })
+      .catch(function(){});
+  }
+  refresh();
   var list = document.getElementById('gbList'), dots = document.getElementById('gbDots');
   if (list && dots) list.addEventListener('scroll', function(){
     var i = Math.round(list.scrollLeft / Math.max(1, list.clientWidth));
@@ -319,9 +338,9 @@ details[open] .chev{transform:rotate(180deg)}
   function open(i){
     cur = GB[i]; qty = 1; $('q-val').textContent = qty; sheet.classList.remove('ok'); $('f-err').style.display = 'none';
     $('sh-name').textContent = cur.name; $('sh-until').textContent = '~' + cur.until + ' 마감 · ' + cur.dday;
-    $('sh-price').textContent = cur.price; $('sh-sale').textContent = cur.sale;
+    $('sh-price').textContent = cur.price || ''; $('sh-arrow').style.display = cur.price ? '' : 'none'; $('sh-sale').textContent = cur.sale;
     $('sh-bar').style.width = cur.pct + '%'; $('sh-bar').style.background = cur.lcolor;
-    $('sh-cnt').textContent = cur.cur + ' / ' + cur.goal + '개 신청'; $('sh-pct').textContent = cur.pct + '%'; $('sh-pct').style.color = cur.lcolor;
+    $('sh-cnt').textContent = cur.cur + ' / ' + cur.goal + (cur.unit || '개') + ' 신청'; $('sh-pct').textContent = cur.pct + '%'; $('sh-pct').style.color = cur.lcolor;
     ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
     setTimeout(function(){ $('f-shop').focus({preventScroll:true}); }, 50);
   }
@@ -336,11 +355,16 @@ details[open] .chev{transform:rotate(180deg)}
   $('sh-form').addEventListener('submit', function(e){
     e.preventDefault();
     var shop = $('f-shop').value.trim(), tel = $('f-tel').value.trim();
-    if (!shop || !/\d{2,}.*\d{3,}/.test(tel)) { $('f-err').style.display = 'block'; return; }
+    if (!shop || !/^[0-9+\-() ]{8,20}$/.test(tel)) { $('f-err').textContent = '상호명과 연락처(숫자)를 입력해 주세요.'; $('f-err').style.display = 'block'; return; }
     var data = { item: cur.id, name: cur.name, shop: shop, tel: tel, qty: qty };
-    function ok(){ $('done-msg').textContent = cur.name + ' ' + qty + '개 · 지회에서 확인 전화를 드립니다.'; sheet.classList.add('ok'); }
-    if (!APPLY_URL) { ok(); return; }  // 1차: 접수처 미연결(더미)
-    fetch(APPLY_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) })
+    function ok(){ $('done-msg').textContent = cur.name + ' ' + qty + (cur.unit || '개') + ' · 지회에서 확인 전화를 드립니다.'; sheet.classList.add('ok'); refresh(); }
+    var req;
+    if (cur.live) req = fetch(SB.url + '/rest/v1/groupbuy_applications', { method: 'POST',
+        headers: Object.assign({'Content-Type': 'application/json', Prefer: 'return=minimal'}, H),
+        body: JSON.stringify({ groupbuy_id: cur.id, shop_name: shop, tel: tel, qty: qty }) });
+    else if (APPLY_URL) req = fetch(APPLY_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+    else { ok(); return; }  // DB 연결이 안 된 날(예비 데이터)은 화면 흐름만
+    req
       .then(function(r){ if (!r.ok) throw 0; ok(); })
       .catch(function(){ $('f-err').textContent = '접수에 실패했습니다. 전화({{ tel }})로 신청해 주세요.'; $('f-err').style.display = 'block'; });
   });

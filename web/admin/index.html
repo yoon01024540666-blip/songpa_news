@@ -500,6 +500,7 @@ async function vGB() {
   const live = G.filter(g => g.ends_on >= t), past = G.filter(g => g.ends_on < t);
   $("#main").innerHTML = `<div class="pg">
     <div class="h"><h2>공동구매</h2><span>진행 ${live.length} · 마감 ${past.length}</span></div>
+    <p class="hint" style="margin:-4px 0 14px">신청 수량은 쇼핑몰·카드뉴스에 바로 반영됩니다. 새로 추가한 공동구매는 쇼핑몰엔 바로, 카드뉴스엔 다음 발행부터 나옵니다.</p>
     ${live.length ? live.map(row).join("") : `<div class="empty">진행 중인 공동구매가 없습니다.</div>`}
     <button class="add" type="button" id="addG">+ 공동구매 추가</button>
     ${past.length ? `<div class="h" style="margin-top:32px"><h2 style="font-size:17px;color:var(--sub)">마감된 공동구매</h2></div>${past.map(row).join("")}` : ""}
@@ -556,6 +557,7 @@ async function vNT() {
   const live = n => n.published && (!n.show_from || n.show_from <= t) && (!n.hide_after || n.hide_after >= t);
   $("#main").innerHTML = `<div class="pg">
     <div class="h"><h2>공지사항</h2><span>카드뉴스 02 공지</span></div>
+    <p class="hint" style="margin:-4px 0 14px">카드뉴스에는 다음 발행(평일 아침)부터 반영됩니다.</p>
     ${N.length ? N.map(n => `<div class="li" data-n="${n.id}"><div class="bd">
       <div class="tags"><span class="tag bl">${esc(n.category)}</span>${live(n) ? `<span class="tag gr">노출 중</span>` : `<span class="tag off">${!n.published ? "숨김" : n.hide_after && n.hide_after < t ? "기간 지남" : "대기"}</span>`}</div>
       <b>${esc(n.title)}</b><span>${esc(n.when_text || "")}${n.hide_after ? ` · ${n.hide_after.slice(5).replace("-", ".")}까지 노출` : ""}</span></div></div>`).join("")

@@ -664,9 +664,37 @@ def gb_tone(p: int, light: bool) -> str:
     return "#8E8E93"
 
 
+SB_URL = cfg("SUPABASE_URL", "https://palomftvlsdibzejedov.supabase.co")
+SB_KEY = cfg("SUPABASE_KEY", "sb_publishable__4CPefprBJN75B11TKW7CA_WXYBMf9-")  # 공개용 키 (읽기·신청만 가능)
+
+
+def sb_get(path: str):
+    """관리자 페이지에서 관리하는 데이터를 Supabase에서 읽는다. 실패하면 None."""
+    try:
+        r = requests.get(f"{SB_URL}/rest/v1/{path}", headers={"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}"}, timeout=15)
+        r.raise_for_status()
+        return r.json()
+    except Exception as e:  # noqa: BLE001
+        log.warning("Supabase 읽기 실패 (%s): %s — data/*.json 으로 대체", path.split("?")[0], e)
+        return None
+
+
+def _won(n) -> str:
+    return f"{int(n):,}원" if n not in (None, "") else ""
+
+
 def build_groupbuys(today: dt.date) -> list[dict]:
+    rows = sb_get("groupbuys?select=id,name,regular_price,sale_price,unit,goal,ends_on,cur_count,cur_offset"
+                  f"&published=eq.true&ends_on=gte.{today:%Y-%m-%d}&order=ends_on")
+    if rows is None:
+        src = [{**g, "unit": "개", "live": False} for g in load_json("groupbuys.json", [])]
+    else:
+        src = [{"id": g["id"], "name": g["name"], "until": g["ends_on"], "cur": (g["cur_count"] or 0) + (g["cur_offset"] or 0),
+                "goal": g["goal"], "unit": g.get("unit") or "개", "live": True,
+                "price": _won(g["regular_price"]) if g["regular_price"] and g["sale_price"] and g["regular_price"] > g["sale_price"] else "",
+                "sale": _won(g["sale_price"]) or "가격 문의"} for g in rows]
     out = []
-    for g in load_json("groupbuys.json", []):
+    for g in src:
         end = dt.date.fromisoformat(g["until"])
         if end < today:
             continue
@@ -678,9 +706,17 @@ def build_groupbuys(today: dt.date) -> list[dict]:
 
 
 def build_notices(today: dt.date) -> list[dict]:
+    rows = sb_get("notices?select=category,title,when_text,body,rows,show_from,hide_after&published=eq.true&order=sort")
+    if rows is None:
+        src = load_json("notices.json", [])
+    else:
+        src = [{"cat": n["category"], "title": n["title"], "when": n.get("when_text") or "", "body": n.get("body") or "",
+                "rows": n.get("rows") or [], "show_from": n.get("show_from"), "hide_after": n.get("hide_after")} for n in rows]
     out = []
-    for n in load_json("notices.json", []):
+    for n in src:
         if n.get("hide_after") and dt.date.fromisoformat(n["hide_after"]) < today:
+            continue
+        if n.get("show_from") and dt.date.fromisoformat(n["show_from"]) > today:
             continue
         out.append({**n, "rows": [tuple(r) for r in n.get("rows", [])]})
     return out
@@ -832,8 +868,9 @@ def main() -> int:
         "logo_src": data_uri(logo),
         "news": news, "auto_news": auto_news, "recalls": recalls, "oil": oil, "weather": weather,
         "groupbuys": groupbuys, "notices": notices,
-        "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
+        "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "unit", "live", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
         "apply_url_json": json.dumps(apply_url or None),
+        "sb_json": json.dumps({"url": SB_URL, "key": SB_KEY}),
         "mall_url": cfg("MALL_URL", "https://05-carpos-mall-production.up.railway.app/"),
         "homepage_url": cfg("HOMEPAGE_URL", "https://aiview.insightworks.io/shop-homepage"),
         "extra_head": Path(args.extra_head).read_text(encoding="utf-8") if args.extra_head else "",
