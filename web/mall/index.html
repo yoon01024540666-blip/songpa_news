@@ -112,6 +112,33 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .foot span{font-size:12px;color:var(--sub)}
 .foot a{margin-top:8px;font-size:14px;font-weight:600}
 
+/* 품목 상세 */
+.plus{border:0;background:transparent;padding:0;cursor:pointer}
+.pv{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+.pv.show{display:flex}
+.pvs{width:100%;max-width:480px;max-height:94vh;background:#141416;display:flex;flex-direction:column;overflow:hidden}
+.pv-scroll{overflow-y:auto;flex:1}
+.pv-img{position:relative}
+.pv-sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pv-sl::-webkit-scrollbar{display:none}
+.pv-sl figure{flex:none;width:100%;margin:0;aspect-ratio:4/3;scroll-snap-align:start;background:#1C1C1F;position:relative;overflow:hidden}
+.pv-sl img{width:100%;height:100%;object-fit:cover;display:block}
+.pv .ph b{color:var(--blue)}
+.pv-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
+.pv-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px}
+.pv-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}.pv-dots i.on{background:#fff}
+.pv-b{padding:20px 24px 8px;display:flex;flex-direction:column}
+.pv-path{font-size:13px;font-weight:700;color:var(--blue)}
+.pv-b h3{margin:6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#fff}
+.pv-b p{margin:10px 0 0;font-size:15px;line-height:1.65;color:#B4B4BA}
+.pv-kv{margin:18px 0 0;display:grid;grid-template-columns:56px 1fr;border-top:1px solid var(--line)}
+.pv-kv dt,.pv-kv dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pv-kv dt{color:var(--dim)}.pv-kv dd{color:#E5E5EA}
+.pv-b .note2{margin-top:14px;font-size:12px;line-height:1.55;color:var(--dim)}
+.pv-f{flex:none;padding:12px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;background:#141416}
+.pv-f .stp button{color:#fff}.pv-f .stp output{color:#fff}
+.pv-go{flex:1;min-height:52px;border:0;background:var(--blue);color:#050607;font-size:16px;font-weight:800;cursor:pointer}
+
 /* 하단 주문 바 */
 .cart{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;transform:translateY(110%);transition:transform .2s}
 .cart.show{transform:none}
@@ -183,6 +210,26 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 
 <div class="cart" id="cart"><button type="button" id="openSheet"><span id="cartN">0개 품목</span>주문 요청 →</button></div>
 
+<div class="pv" id="pv" aria-hidden="true">
+  <div class="pvs" role="dialog" aria-modal="true" aria-labelledby="pvName">
+    <div class="pv-scroll">
+      <div class="pv-img"><div class="pv-sl" id="pvImgs"></div><div class="pv-dots" id="pvDots"></div>
+        <button class="pv-x" type="button" id="pvX" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#fff" stroke-width="2"/></svg></button></div>
+      <div class="pv-b">
+        <span class="pv-path" id="pvPath"></span>
+        <h3 id="pvName"></h3>
+        <p id="pvDesc"></p>
+        <dl class="pv-kv" id="pvKv"></dl>
+        <div class="note2">차종·연식을 주문 요청사항에 적어 주시면 맞는 규격으로 준비합니다.</div>
+      </div>
+    </div>
+    <div class="pv-f">
+      <div class="stp" id="pvStp"><button type="button" data-p="-1" aria-label="수량 빼기">−</button><output class="cd" id="pvQ">1</output><button type="button" data-p="1" aria-label="수량 더하기">+</button></div>
+      <button class="pv-go" type="button" id="pvGo">담기</button>
+    </div>
+  </div>
+</div>
+
 <div class="ov" id="ov" aria-hidden="true">
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="hd">
@@ -213,7 +260,7 @@ const H = {apikey: SB_KEY, Authorization: "Bearer " + SB_KEY};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cart = new Map();   // product id -> {name, cat, qty}
-let products = [];
+let products = [], allCats = [];
 
 async function api(path) {
   const r = await fetch(SB_URL + "/rest/v1/" + path, {headers: H});
@@ -225,10 +272,10 @@ async function load() {
   try {
     const [cats, prods, set] = await Promise.all([
       api("product_categories?select=id,name,parent_id&order=sort"),
-      api("products?select=id,category_id,name,spec,note,price_text&order=sort"),
+      api("products?select=id,category_id,name,spec,note,price_text,description,images,image_url&order=sort"),
       api("site_settings?select=tel"),
     ]);
-    products = prods;
+    products = prods; allCats = cats;
     const tel = set[0]?.tel;
     if (tel) {
       $("#telTop").textContent = tel; $("#telTop").href = "tel:" + tel.replace(/\D/g, "");
@@ -238,9 +285,9 @@ async function load() {
     const kids = id => cats.filter(c => c.parent_id === id);
         const row = (p, j) => {
       const sub = [p.spec, p.price_text, p.note].filter(Boolean).join(" · ");
-      return `<div class="row" data-id="${p.id}"><span class="ix cd">${String(j).padStart(2, "0")}</span>
+      return `<div class="row" data-id="${p.id}" data-n="${j}"><span class="ix cd">${String(j).padStart(2, "0")}</span>
         <div class="nm">${esc(p.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
-        <span class="plus" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6"><path d="M8 2v12M2 8h12"/></svg></span>
+        <button class="plus" type="button" aria-label="바로 담기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6"><path d="M8 2v12M2 8h12"/></svg></button>
         <div class="step"><button type="button" data-d="-1" aria-label="빼기">−</button><output class="cd">1</output><button type="button" data-d="1" aria-label="더하기">+</button></div></div>`;
     };
     $("#cats").innerHTML = tops.map((t, i) => {
@@ -262,21 +309,63 @@ async function load() {
   }
 }
 
-$("#cats").addEventListener("click", e => {
-  const row = e.target.closest(".row"); if (!row) return;
-  const id = row.dataset.id, p = products.find(x => x.id === id); if (!p) return;
-  let q = cart.get(id)?.qty || 0;
-  if (e.target.dataset.d) q = Math.min(999, Math.max(0, q + Number(e.target.dataset.d)));
-  else if (!q) q = 1;
-  else return;
+function setQty(id, q) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  q = Math.min(999, Math.max(0, q));
   if (q) cart.set(id, {name: p.name, qty: q}); else cart.delete(id);
-  row.classList.toggle("on", q > 0);
-  row.querySelector("output").textContent = q;
-  const g = row.closest(".grp"), k = g.querySelectorAll(".row.on").length;
-  g.querySelector(".sel").textContent = k ? k + "개 담음" : "";
+  const row = document.querySelector(`.row[data-id="${id}"]`);
+  if (row) {
+    row.classList.toggle("on", q > 0); row.querySelector("output").textContent = q || 1;
+    const g = row.closest(".grp"), k = g.querySelectorAll(".row.on").length;
+    g.querySelector(".sel").textContent = k ? k + "개 담음" : "";
+  }
   $("#cartN").textContent = cart.size + "개 품목";
   $("#cart").classList.toggle("show", cart.size > 0);
+}
+$("#cats").addEventListener("click", e => {
+  const row = e.target.closest(".row"); if (!row) return;
+  const id = row.dataset.id, q = cart.get(id)?.qty || 0;
+  if (e.target.closest(".plus")) return setQty(id, 1);
+  const d = e.target.closest("[data-d]");
+  if (d) return setQty(id, q + Number(d.dataset.d));
+  openPV(id, row.dataset.n);
 });
+
+/* ---------- 품목 상세 ---------- */
+let pvId = null, pvQ = 1;
+function openPV(id, n) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  pvId = id; pvQ = cart.get(id)?.qty || 1;
+  const mid = allCats.find(c => c.id === p.category_id), top = mid && allCats.find(c => c.id === mid.parent_id);
+  const imgs = (p.images && p.images.length ? p.images : (p.image_url ? [p.image_url] : []));
+  $("#pvImgs").innerHTML = imgs.length
+    ? imgs.map((u, i) => `<figure><img src="${esc(u)}" alt="${esc(p.name)} 사진 ${i + 1}"></figure>`).join("")
+    : `<figure><div class="ph"><b class="cd">${String(n).padStart(2, "0")}</b><span>이미지 준비 중</span></div></figure>`;
+  $("#pvDots").innerHTML = imgs.length > 1 ? imgs.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("") : "";
+  $("#pvImgs").scrollLeft = 0;
+  $("#pvPath").textContent = [top?.name, mid?.name].filter(Boolean).join(" · ");
+  $("#pvName").textContent = p.name;
+  $("#pvDesc").textContent = p.description || ""; $("#pvDesc").hidden = !p.description;
+  const kv = [["규격", p.spec || "차종별 상이"], ["가격", p.price_text || "주문 후 안내"]];
+  if (p.note) kv.push(["비고", p.note]);
+  $("#pvKv").innerHTML = kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("#pvGo").textContent = cart.has(id) ? "수량 변경" : "담기";
+  $("#pvQ").textContent = pvQ;
+  $("#pv").classList.add("show"); $("#pv").setAttribute("aria-hidden", "false");
+  $("#pv .pv-scroll").scrollTop = 0;
+}
+function closePV() { $("#pv").classList.remove("show"); $("#pv").setAttribute("aria-hidden", "true"); }
+$("#pvX").onclick = closePV;
+$("#pv").addEventListener("click", e => { if (e.target.id === "pv") closePV(); });
+$("#pvStp").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  pvQ = Math.min(999, Math.max(1, pvQ + Number(b.dataset.p))); $("#pvQ").textContent = pvQ;
+});
+$("#pvImgs").addEventListener("scroll", () => {
+  const el = $("#pvImgs"), i = Math.round(el.scrollLeft / el.clientWidth);
+  document.querySelectorAll("#pvDots i").forEach((d, k) => d.classList.toggle("on", k === i));
+}, {passive: true});
+$("#pvGo").onclick = () => { setQty(pvId, pvQ); closePV(); };
 
 /* ---------- 공동구매 ---------- */
 let gbs = [], gi = 0, gq = 1, mode = "order";
@@ -326,7 +415,7 @@ $("#gbImgs").addEventListener("scroll", () => {
   const el = $("#gbImgs"), i = Math.round(el.scrollLeft / el.clientWidth);
   if (i !== gi && gbs[i]) showGB(i);
 }, {passive: true});
-document.querySelector(".stp").addEventListener("click", e => {
+document.querySelector("#gbx .stp").addEventListener("click", e => {
   const d = Number(e.target.dataset.q); if (!d) return;
   gq = Math.min(999, Math.max(1, gq + d)); updQ();
 });
