@@ -7,6 +7,9 @@ on:
     - cron: "10 23 * * 0-4"   # KST 08:10
     - cron: "10 0 * * 1-5"    # KST 09:10 (마지막 시도: 한성 미발행이면 RSS로 발행)
   workflow_dispatch: {}       # Actions 탭에서 수동 실행
+  push:                       # 코드·템플릿·데이터를 고치면 바로 재발행
+    branches: [main]
+    paths: ["generate.py", "templates/**", "data/**", "assets/**", ".github/workflows/**"]
 
 concurrency:
   group: publish
