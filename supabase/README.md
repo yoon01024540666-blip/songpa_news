@@ -16,3 +16,8 @@
 - 페이지에 들어가는 키는 공개용(publishable) 키뿐. 신청·주문 내역은 비로그인 상태로 읽을 수 없음(RLS).
 - 내부 함수(`is_admin`, 수량 집계 트리거)는 `private` 스키마에 둬 API로 호출 불가.
 - 관리자 추가: Authentication에서 사용자 생성 → `insert into public.admins(user_id, name) values ('<uuid>', '이름');`
+
+## 관리자
+- 관리자 페이지: web/admin (Cloudflare Pages `songpa-admin`)
+- 관리자 = `admin_emails`에 등록된 메일 + 인증된 계정 (또는 `admins` 테이블)
+- 사진: Storage `media` 버킷 (공개 읽기, 관리자만 올리기·지우기). 올릴 때 긴 변 1600px JPEG로 줄임

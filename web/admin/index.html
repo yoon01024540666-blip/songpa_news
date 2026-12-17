@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="robots" content="noindex, nofollow">
+<title>송파구지회 관리자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0A0A0B;--bg2:#141416;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;--orange:#FF7A1A;--red:#FF5A4E;--green:#34C77B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.cd{font-family:'Barlow Condensed','Pretendard Variable',sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--blue);text-decoration:none}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* 상단 */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.top img{width:46px}
+.top .t{font-size:20px;font-weight:800;letter-spacing:.04em}.top .t i{font-style:normal;color:var(--blue)}
+.top .r{margin-left:auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--dim)}
+
+/* 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs div{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs button{height:60px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--dim);position:relative}
+.tabs button b{font-size:17px;font-weight:700;letter-spacing:.04em}
+.tabs button.on{color:#fff}.tabs button.on b{color:var(--blue)}
+.tabs .badge{position:absolute;top:8px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--orange);color:#0A0A0B;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+/* 공통 목록 */
+.pg{padding:20px 16px}
+.h{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 12px}
+.h h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.h span{font-size:13px;color:var(--sub)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin-bottom:16px}
+.seg button{height:42px;border:0;background:transparent;font-size:14px;font-weight:700;color:var(--sub)}
+.seg button.on{background:#fff;color:#0A0A0B}
+.empty{padding:28px 0;text-align:center;font-size:14px;color:var(--sub);border-top:1px solid var(--line)}
+.add{width:100%;min-height:48px;margin-top:12px;border:1px dashed #3A3A3F;background:transparent;font-size:14px;font-weight:700;color:var(--blue)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;font-size:11px;font-weight:800;border:1px solid currentColor}
+.tag.off{color:var(--dim)}.tag.or{color:var(--orange)}.tag.bl{color:var(--blue)}.tag.gr{color:var(--green)}.tag.rd{color:var(--red)}
+
+/* 접수 카드 */
+.rq{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.rq .a{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rq .a b{font-size:17px;font-weight:800}
+.rq .a time{flex:none;font-size:12px;color:var(--dim)}
+.rq .tel{font-size:15px;font-weight:700}
+.rq ul{margin:0;padding:0;list-style:none;font-size:14px;color:#D1D1D6}
+.rq ul li{display:flex;justify-content:space-between;padding:2px 0}
+.rq .memo{font-size:13px;line-height:1.5;color:var(--sub);white-space:pre-wrap}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st button{height:34px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:700;color:var(--sub)}
+.st button.on[data-s="접수"]{background:var(--orange);border-color:var(--orange);color:#0A0A0B}
+.st button.on[data-s="확인"]{background:var(--blue);border-color:var(--blue);color:#0A0A0B}
+.st button.on[data-s="완료"]{background:var(--green);border-color:var(--green);color:#0A0A0B}
+.st button.on[data-s="취소"]{background:#3A3A3F;border-color:#3A3A3F;color:#fff}
+
+/* 상품 트리 */
+.top-cat{margin-top:22px}
+.top-cat:first-child{margin-top:0}
+.tc{display:flex;align-items:center;gap:8px;padding:0 0 10px}
+.tc b{font-size:20px;font-weight:800}
+.tc .cnt{font-size:13px;color:var(--sub)}
+.ed{margin-left:auto;height:32px;padding:0 10px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:700;color:var(--sub)}
+.mc{border-top:1px solid var(--line)}
+.mc>summary{list-style:none;min-height:50px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.mc>summary::-webkit-details-marker{display:none}
+.mc>summary b{font-size:16px;font-weight:700}.mc>summary .cnt{font-size:13px;color:var(--dim)}
+.mc[open]>summary b{color:var(--blue)}
+.mc .in{padding:0 0 12px 12px;border-left:2px solid var(--line)}
+.pr{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid #1E1E22;cursor:pointer}
+.pr:first-child{border-top:0}
+.th{flex:none;width:40px;height:40px;background:#1C1C1F center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:10px;color:#4A4A4F}
+.pr .nm{flex:1;min-width:0;font-size:15px;color:#E5E5EA}
+.pr .nm small{display:block;margin-top:2px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .add,.top-cat>.add{margin-top:8px;min-height:40px;font-size:13px}
+
+/* 공구 · 공지 목록 */
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.li .th{width:56px;height:56px}
+.li .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.li .bd b{font-size:16px;font-weight:700;line-height:1.35}
+.li .bd span{font-size:13px;color:var(--sub)}
+.li .bd .tags{display:flex;gap:4px;flex-wrap:wrap}
+.bar{height:4px;background:#2C2C30}.bar i{display:block;height:100%;background:var(--orange)}
+
+/* 설정 */
+.fs{display:flex;flex-direction:column;gap:14px}
+.fs .sec{padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.fs .sec:first-child{border-top:0;padding-top:0}
+.fs h3{margin:0;font-size:15px;font-weight:800}
+.dk label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--sub)}
+.dk input,.dk textarea,.dk select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #3A3A3F;border-radius:0;background:var(--bg2);color:#fff;font-size:16px;font-family:inherit}
+.dk textarea{resize:vertical}
+.btn{min-height:50px;border:0;background:#fff;color:#0A0A0B;font-size:15px;font-weight:800}
+.btn.bl{background:var(--blue)}.btn.gh{background:transparent;border:1px solid var(--line);color:#fff}
+.btn:disabled{opacity:.5}
+.hint{font-size:12px;line-height:1.55;color:var(--dim)}
+.adm li{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.adm ul{margin:0;padding:0;list-style:none}
+
+/* 편집창 */
+.sh{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .3s}
+.sh.show{visibility:visible;opacity:1;transition:opacity .2s}
+.shp{width:100%;max-width:560px;max-height:94vh;background:#fff;color:#0A0A0B;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sh.show .shp{transform:none}
+.shh{flex:none;height:56px;padding:0 8px 0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E5E5EA}
+.shh b{font-size:17px;font-weight:800}
+.shh button{width:44px;height:44px;border:0;background:transparent;font-size:22px}
+.shb{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.shf{flex:none;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #E5E5EA;display:flex;gap:8px}
+.shf .btn{flex:1;background:#0A0A0B;color:#fff}
+.shf .del{flex:none;width:auto;padding:0 16px;background:transparent;border:1px solid #F0C4C0;color:#C0362C}
+.lt label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#3A3A3F}
+.lt input,.lt textarea,.lt select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #C7C7CC;border-radius:0;background:#fff;color:#0A0A0B;font-size:16px;font-family:inherit}
+.lt textarea{resize:vertical;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;min-height:46px;border-top:1px solid #E5E5EA;border-bottom:1px solid #E5E5EA;font-size:15px;font-weight:700}
+.sw input{appearance:none;width:52px;height:30px;border-radius:15px;background:#C7C7CC;position:relative;transition:background .2s;cursor:pointer;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--green)}.sw input:checked::after{transform:translateX(22px)}
+.lt .hint{color:#6E6E73}
+.ord{display:flex;gap:8px}.ord button{flex:1;height:40px;border:1px solid #C7C7CC;background:#fff;font-size:13px;font-weight:700}
+.imgs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.imgs .im{position:relative;aspect-ratio:1;background:#F2F2F2 center/cover no-repeat}
+.imgs .im .x{position:absolute;top:0;right:0;width:28px;height:28px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
+.imgs .im .mv{position:absolute;bottom:0;left:0;width:28px;height:28px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px}
+.imgs .im .rep{position:absolute;bottom:0;right:0;padding:2px 5px;background:var(--blue);font-size:10px;font-weight:800}
+.imgs .up{aspect-ratio:1;border:1px dashed #A0A0A5;background:#fff;font-size:12px;font-weight:700;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.imgs .up span{font-size:24px;line-height:1}
+.imgs .up input{display:none}
+.ro{display:flex;justify-content:space-between;padding:10px 12px;background:#F4F4F5;font-size:14px}
+
+/* 로그인 */
+.login{max-width:400px;margin:0 auto;min-height:100vh;padding:60px 24px;display:flex;flex-direction:column;gap:14px}
+.login img{width:72px}
+.login .big{margin:18px 0 6px;font-size:64px;font-weight:800;line-height:.85}.login .big i{font-style:normal;color:var(--blue)}
+.err{font-size:13px;color:var(--red);min-height:18px}
+
+/* 알림 */
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-12px);opacity:0;padding:12px 18px;background:#fff;color:#0A0A0B;font-size:14px;font-weight:700;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--red);color:#fff}
+.load{padding:40px 0;text-align:center;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<section class="login dk" id="vLogin" hidden>
+  <img src="logo.png" alt="카포스 송파구지회">
+  <div class="big cd">ADMIN<br><i>SONGPA</i></div>
+  <p class="hint" style="margin:0 0 8px">송파구지회 모닝 브리핑 · 쇼핑몰 관리자</p>
+  <form id="fLogin" style="display:flex;flex-direction:column;gap:12px">
+    <label>이메일<input name="email" type="email" autocomplete="username" required></label>
+    <label>비밀번호<input name="pw" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="loginErr"></div>
+    <button class="btn bl" type="submit">로그인</button>
+  </form>
+</section>
+
+<!-- 비밀번호 변경 강제 -->
+<section class="login dk" id="vPw" hidden>
+  <div class="big cd">NEW<br><i>PASSWORD</i></div>
+  <p class="hint" style="margin:0 0 8px">처음 로그인하셨습니다. 사용할 비밀번호로 바꿔 주세요. (8자 이상)</p>
+  <form id="fPw" style="display:flex;flex-direction:column;gap:12px">
+    <label>새 비밀번호<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>한 번 더<input name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="err" id="pwErr"></div>
+    <button class="btn bl" type="submit">비밀번호 저장</button>
+  </form>
+</section>
+
+<!-- 본 화면 -->
+<div class="wrap" id="vApp" hidden>
+  <header class="top"><img src="logo.png" alt=""><span class="t cd">SONGPA <i>ADMIN</i></span><span class="r" id="who"></span></header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" id="tabs" hidden><div>
+  <button type="button" data-t="req" class="on"><b class="cd">IN</b>접수<span class="badge" id="badge" hidden></span></button>
+  <button type="button" data-t="prd"><b class="cd">MALL</b>상품</button>
+  <button type="button" data-t="gb"><b class="cd">GROUP</b>공동구매</button>
+  <button type="button" data-t="nt"><b class="cd">NOTICE</b>공지</button>
+  <button type="button" data-t="set"><b class="cd">SET</b>설정</button>
+</div></nav>
+
+<!-- 편집창 -->
+<div class="sh" id="sh"><div class="shp lt" role="dialog" aria-modal="true">
+  <div class="shh"><b id="shT"></b><button type="button" id="shX" aria-label="닫기">✕</button></div>
+  <div class="shb" id="shB"></div>
+  <div class="shf" id="shF"></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const sb = supabase.createClient("https://palomftvlsdibzejedov.supabase.co", "sb_publishable__4CPefprBJN75B11TKW7CA_WXYBMf9-");
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won = n => n == null || n === "" ? "" : Number(n).toLocaleString("ko-KR");
+const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const STATUS = ["접수", "확인", "완료", "취소"];
+let tab = "req", reqSeg = "order";
+
+function toast(msg, bad) {
+  const t = $("#toast"); t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+const fail = (e, what) => { console.error(e); toast((what || "처리") + " 실패: " + (e?.message || "잠시 후 다시 시도해 주세요"), true); };
+function ago(ts) {
+  const d = new Date(ts), m = Math.round((Date.now() - d) / 6e4);
+  if (m < 1) return "방금"; if (m < 60) return m + "분 전"; if (m < 1440) return Math.round(m / 60) + "시간 전";
+  return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/* ---------- 로그인 ---------- */
+async function boot() {
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) return show("login");
+  if (session.user.user_metadata?.must_change_password) return show("pw");
+  const {data, error} = await sb.from("admin_settings").select("id").limit(1);
+  if (error || !data.length) { await sb.auth.signOut(); show("login"); $("#loginErr").textContent = "관리자 권한이 없는 계정입니다."; return; }
+  $("#who").textContent = session.user.email;
+  show("app"); go(tab);
+}
+function show(v) {
+  $("#vLogin").hidden = v !== "login"; $("#vPw").hidden = v !== "pw";
+  $("#vApp").hidden = $("#tabs").hidden = v !== "app";
+}
+$("#fLogin").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target; $("#loginErr").textContent = "";
+  const {error} = await sb.auth.signInWithPassword({email: f.email.value.trim(), password: f.pw.value});
+  if (error) { $("#loginErr").textContent = /Invalid login/i.test(error.message) ? "이메일 또는 비밀번호가 맞지 않습니다." : error.message; return; }
+  f.reset(); boot();
+});
+$("#fPw").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target;
+  if (f.pw.value.length < 8) return $("#pwErr").textContent = "8자 이상으로 정해 주세요.";
+  if (f.pw.value !== f.pw2.value) return $("#pwErr").textContent = "두 번 입력한 비밀번호가 다릅니다.";
+  const {error} = await sb.auth.updateUser({password: f.pw.value, data: {must_change_password: false}});
+  if (error) return $("#pwErr").textContent = error.message;
+  f.reset(); toast("비밀번호를 바꿨습니다"); boot();
+});
+
+/* ---------- 탭 ---------- */
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) go(b.dataset.t); });
+function go(t) {
+  tab = t;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $("#main").innerHTML = `<div class="load">불러오는 중…</div>`; scrollTo(0, 0);
+  ({req: vReq, prd: vPrd, gb: vGB, nt: vNT, set: vSet})[t]();
+  refreshBadge();
+}
+async function refreshBadge() {
+  const [a, b] = await Promise.all([
+    sb.from("order_requests").select("id", {count: "exact", head: true}).eq("status", "접수"),
+    sb.from("groupbuy_applications").select("id", {count: "exact", head: true}).eq("status", "접수")]);
+  const n = (a.count || 0) + (b.count || 0);
+  $("#badge").hidden = !n; $("#badge").textContent = n > 99 ? "99+" : n;
+}
+
+/* ---------- 편집창 ---------- */
+let shSave = null, shDel = null;
+function openSheet(title, body, {save, del, saveLabel = "저장"} = {}) {
+  $("#shT").textContent = title; $("#shB").innerHTML = body; $("#shB").scrollTop = 0;
+  shSave = save; shDel = del;
+  $("#shF").innerHTML = (del ? `<button class="btn del" type="button" id="shDel">삭제</button>` : "") + (save ? `<button class="btn" type="button" id="shSave">${saveLabel}</button>` : "");
+  if (del) $("#shDel").onclick = async () => { $("#shDel").disabled = true; try { await shDel(); } finally { if ($("#shDel")) $("#shDel").disabled = false; } };
+  if (save) $("#shSave").onclick = async () => { $("#shSave").disabled = true; try { await shSave(); } finally { if ($("#shSave")) $("#shSave").disabled = false; } };
+  $("#sh").classList.add("show");
+}
+const closeSheet = () => $("#sh").classList.remove("show");
+$("#shX").onclick = closeSheet;
+$("#sh").addEventListener("click", e => { if (e.target.id === "sh") closeSheet(); });
+const fv = n => $("#shB").querySelector(`[name="${n}"]`);
+const val = n => fv(n).value.trim();
+const num = n => val(n) === "" ? null : Number(val(n).replace(/[^\d.-]/g, ""));
+
+/* ---------- 이미지 ---------- */
+let imgList = [];
+function imgField(list, folder) {
+  imgList = [...list];
+  setTimeout(() => drawImgs(folder));
+  return `<div><div style="font-size:13px;font-weight:700;color:#3A3A3F;margin-bottom:6px">사진 <span class="hint">· 첫 장이 대표 사진, 여러 장이면 좌우로 넘겨 보입니다</span></div><div class="imgs" id="imgs"></div></div>`;
+}
+function drawImgs(folder) {
+  const box = $("#imgs"); if (!box) return;
+  box.innerHTML = imgList.map((u, i) => `<div class="im" style="background-image:url('${esc(u)}')">
+      <button type="button" class="x" data-x="${i}" aria-label="사진 삭제">✕</button>
+      ${i ? `<button type="button" class="mv" data-m="${i}" aria-label="앞으로">◀</button>` : `<span class="rep">대표</span>`}</div>`).join("")
+    + `<label class="up"><span>+</span>사진 추가<input type="file" accept="image/*" multiple></label>`;
+  box.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { imgList.splice(+b.dataset.x, 1); drawImgs(folder); });
+  box.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const i = +b.dataset.m; [imgList[i - 1], imgList[i]] = [imgList[i], imgList[i - 1]]; drawImgs(folder); });
+  box.querySelector("input").onchange = async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    toast(`사진 ${files.length}장 올리는 중…`);
+    for (const f of files) {
+      try { imgList.push(await upload(f, folder)); drawImgs(folder); }
+      catch (err) { fail(err, "사진 업로드"); }
+    }
+    toast("사진을 올렸습니다");
+  };
+}
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", .85));
+}
+async function upload(file, folder) {
+  const blob = await shrink(file);
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const {error} = await sb.storage.from("media").upload(path, blob, {contentType: "image/jpeg", cacheControl: "31536000"});
+  if (error) throw error;
+  return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+}
+function dropRemoved(before, after) {   // 지운 사진은 저장소에서도 정리 (실패해도 무시)
+  const gone = before.filter(u => !after.includes(u)).map(u => u.split("/object/public/media/")[1]).filter(Boolean);
+  if (gone.length) sb.storage.from("media").remove(gone);
+}
+const thumb = (imgs, url) => { const u = (imgs && imgs[0]) || url; return u ? `style="background-image:url('${esc(u)}')"` : ""; };
+
+/* ---------- 순서 바꾸기 ---------- */
+async function move(table, siblings, id, dir) {
+  const list = [...siblings].sort((a, b) => a.sort - b.sort), i = list.findIndex(x => x.id === id), j = i + dir;
+  if (j < 0 || j >= list.length) return toast(dir < 0 ? "이미 맨 위입니다" : "이미 맨 아래입니다");
+  [list[i], list[j]] = [list[j], list[i]];
+  const ups = list.map((x, k) => ({id: x.id, sort: k})).filter((x, k) => list[k].sort !== k);
+  for (const u of ups) { const {error} = await sb.from(table).update({sort: u.sort}).eq("id", u.id); if (error) return fail(error, "순서 변경"); }
+  list.forEach((x, k) => x.sort = k);
+  toast(dir < 0 ? "위로 옮겼습니다" : "아래로 옮겼습니다");
+}
+
+/* =========================================================
+   접수
+   ========================================================= */
+async function vReq() {
+  const isO = reqSeg === "order";
+  const q = isO ? sb.from("order_requests").select("*").order("created_at", {ascending: false}).limit(200)
+                : sb.from("groupbuy_applications").select("*, groupbuys(name, unit, sale_price)").order("created_at", {ascending: false}).limit(200);
+  const {data, error} = await q;
+  if (tab !== "req") return;
+  if (error) return fail(error, "불러오기");
+  const open = data.filter(r => r.status === "접수").length;
+  $("#main").innerHTML = `<div class="pg">
+    <div class="seg"><button type="button" data-g="order" class="${isO ? "on" : ""}">쇼핑몰 주문 요청</button><button type="button" data-g="gb" class="${isO ? "" : "on"}">공동구매 신청</button></div>
+    <div class="h"><h2>${isO ? "주문 요청" : "공동구매 신청"}</h2><span>새 접수 ${open}건 · 전체 ${data.length}건</span></div>
+    ${data.length ? data.map(r => `<div class="rq" data-id="${r.id}">
+      <div class="a"><b>${esc(r.shop_name)}</b><time>${ago(r.created_at)}</time></div>
+      <a class="tel" href="tel:${esc(r.tel.replace(/[^\d+]/g, ""))}">${esc(r.tel)}</a>
+      ${isO ? `<ul>${(r.items || []).map(it => `<li><span>${esc(it.name)}</span><b>${esc(it.qty)}개</b></li>`).join("")}</ul>`
+            : `<ul><li><span>${esc(r.groupbuys?.name || "(삭제된 공동구매)")}</span><b>${r.qty}${esc(r.groupbuys?.unit || "개")}</b></li>
+               ${r.groupbuys?.sale_price ? `<li><span>합계</span><b>${won(r.groupbuys.sale_price * r.qty)}원</b></li>` : ""}</ul>`}
+      ${r.memo ? `<div class="memo">${esc(r.memo)}</div>` : ""}
+      <div class="st">${STATUS.map(s => `<button type="button" data-s="${s}" class="${r.status === s ? "on" : ""}">${s}</button>`).join("")}</div>
+    </div>`).join("") : `<div class="empty">아직 들어온 ${isO ? "주문 요청" : "신청"}이 없습니다.</div>`}
+  </div>`;
+  $("#main").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { reqSeg = b.dataset.g; vReq(); });
+  $("#main").querySelectorAll(".rq .st button").forEach(b => b.onclick = async () => {
+    const card = b.closest(".rq"), s = b.dataset.s;
+    const {error} = await sb.from(isO ? "order_requests" : "groupbuy_applications").update({status: s}).eq("id", card.dataset.id);
+    if (error) return fail(error, "상태 변경");
+    card.querySelectorAll(".st button").forEach(x => x.classList.toggle("on", x === b));
+    toast(`'${s}'(으)로 바꿨습니다`); refreshBadge();
+  });
+}
+
+/* =========================================================
+   상품
+   ========================================================= */
+let C = [], P = [], openMids = new Set();
+async function vPrd() {
+  const [c, p] = await Promise.all([
+    sb.from("product_categories").select("*").order("sort"),
+    sb.from("products").select("*").order("sort")]);
+  if (tab !== "prd") return;
+  if (c.error || p.error) return fail(c.error || p.error, "불러오기");
+  C = c.data; P = p.data;
+  const tops = C.filter(x => !x.parent_id);
+  $("#main").innerHTML = `<div class="pg">
+    <div class="h"><h2>쇼핑몰 상품</h2><span>${P.length}개 품목 · <a href="https://songpa-mall.pages.dev" target="_blank" rel="noopener">쇼핑몰 보기 ↗</a></span></div>
+    ${tops.map(t => {
+      const mids = C.filter(x => x.parent_id === t.id);
+      const n = P.filter(x => mids.some(m => m.id === x.category_id)).length;
+      return `<div class="top-cat"><div class="tc"><b>${esc(t.name)}</b><span class="cnt cd">${n}</span><button class="ed" type="button" data-cat="${t.id}">분류 편집</button></div>
+        ${mids.map(m => {
+          const items = P.filter(x => x.category_id === m.id);
+          return `<details class="mc" data-mid="${m.id}" ${openMids.has(m.id) ? "open" : ""}><summary><b>${esc(m.name)}</b><span class="cnt cd">${items.length}</span><button class="ed" type="button" data-cat="${m.id}">편집</button></summary>
+            <div class="in">${items.map(x => `<div class="pr" data-p="${x.id}"><span class="th" ${thumb(x.images, x.image_url)}>${(x.images?.length || x.image_url) ? "" : "사진"}</span>
+              <span class="nm">${esc(x.name)}<small>${esc(x.description || "설명 없음")}</small></span>${x.published ? "" : `<span class="tag off">숨김</span>`}</div>`).join("")}
+              <button class="add" type="button" data-addp="${m.id}">+ ${esc(m.name)}에 품목 추가</button></div></details>`;
+        }).join("")}
+        <button class="add" type="button" data-addm="${t.id}">+ ${esc(t.name)}에 중분류 추가</button></div>`;
+    }).join("")}
+    <button class="add" type="button" id="addTop" style="margin-top:28px">+ 대분류 추가</button>
+  </div>`;
+  const m = $("#main");
+  m.querySelectorAll("details.mc").forEach(d => d.addEventListener("toggle", () => d.open ? openMids.add(+d.dataset.mid) : openMids.delete(+d.dataset.mid)));
+  m.querySelectorAll("[data-cat]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); editCat(C.find(x => x.id === +b.dataset.cat)); });
+  m.querySelectorAll("[data-p]").forEach(r => r.onclick = () => editProduct(P.find(x => x.id === r.dataset.p)));
+  m.querySelectorAll("[data-addp]").forEach(b => b.onclick = () => editProduct({category_id: +b.dataset.addp, published: true}));
+  m.querySelectorAll("[data-addm]").forEach(b => b.onclick = () => editCat({parent_id: +b.dataset.addm}));
+  $("#addTop").onclick = () => editCat({parent_id: null});
+}
+
+function editCat(c) {
+  const isNew = !c.id, isTop = !c.parent_id;
+  const sibs = C.filter(x => (x.parent_id || null) === (c.parent_id || null));
+  const tops = C.filter(x => !x.parent_id);
+  const kids = isTop ? C.filter(x => x.parent_id === c.id).length : P.filter(x => x.category_id === c.id).length;
+  openSheet(isNew ? (isTop ? "대분류 추가" : "중분류 추가") : (isTop ? "대분류 편집" : "중분류 편집"), `
+    <label>이름<input name="name" value="${esc(c.name || "")}" maxlength="40" placeholder="${isTop ? "예: 수입차 부품" : "예: 필터"}"></label>
+    ${!isTop ? `<label>대분류<select name="parent">${tops.map(t => `<option value="${t.id}" ${t.id === c.parent_id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>` : ""}
+    ${isNew ? "" : `<div class="ord"><button type="button" id="up">▲ 위로</button><button type="button" id="dn">▼ 아래로</button></div>
+      <p class="hint">${isTop ? `중분류 ${kids}개` : `품목 ${kids}개`}가 들어 있습니다. ${kids ? "비어 있어야 삭제할 수 있습니다." : ""}</p>`}`,
+  {
+    save: async () => {
+      const name = val("name"); if (!name) return toast("이름을 적어 주세요", true);
+      const row = {name, parent_id: isTop ? null : +val("parent")};
+      if (isNew) row.sort = sibs.length ? Math.max(...sibs.map(x => x.sort)) + 1 : 0;
+      const {error} = isNew ? await sb.from("product_categories").insert(row) : await sb.from("product_categories").update(row).eq("id", c.id);
+      if (error) return fail(error, "저장");
+      toast("저장했습니다"); closeSheet(); vPrd();
+    },
+    del: isNew ? null : async () => {
+      if (kids) return toast(isTop ? "중분류를 먼저 비우거나 옮겨 주세요" : "품목을 먼저 지우거나 다른 분류로 옮겨 주세요", true);
+      if (!confirm(`'${c.name}' 분류를 삭제할까요?`)) return;
+      const {error} = await sb.from("product_categories").delete().eq("id", c.id);
+      if (error) return fail(error, "삭제");
+      toast("삭제했습니다"); closeSheet(); vPrd();
+    },
+  });
+  if (!isNew) { $("#up").onclick = () => move("product_categories", sibs, c.id, -1).then(vPrd); $("#dn").onclick = () => move("product_categories", sibs, c.id, 1).then(vPrd); }
+}
+
+function editProduct(p) {
+  const isNew = !p.id;
+  const mids = C.filter(x => x.parent_id).map(m => ({...m, top: C.find(t => t.id === m.parent_id)?.name}));
+  const sibs = P.filter(x => x.category_id === p.category_id);
+  const before = p.images?.length ? [...p.images] : (p.image_url ? [p.image_url] : []);
+  openSheet(isNew ? "품목 추가" : "품목 편집", `
+    ${imgField(before, "products")}
+    <label>품목명<input name="name" value="${esc(p.name || "")}" maxlength="80"></label>
+    <label>분류<select name="cat">${mids.map(m => `<option value="${m.id}" ${m.id === p.category_id ? "selected" : ""}>${esc(m.top)} · ${esc(m.name)}</option>`).join("")}</select></label>
+    <label>설명<textarea name="desc" rows="4" maxlength="1000" placeholder="상세창에 나오는 설명">${esc(p.description || "")}</textarea></label>
+    <div class="two"><label>규격<input name="spec" value="${esc(p.spec || "")}" placeholder="비우면 '차종별 상이'"></label>
+      <label>가격 표시<input name="price" value="${esc(p.price_text || "")}" placeholder="예: 12,000원~ / 비우면 '주문 후 안내'"></label></div>
+    <label>비고<input name="note" value="${esc(p.note || "")}" placeholder="예: 재고 한정"></label>
+    <div class="sw">쇼핑몰에 보이기<input type="checkbox" name="pub" ${p.published !== false ? "checked" : ""}></div>
+    ${isNew ? "" : `<div class="ord"><button type="button" id="up">▲ 위로</button><button type="button" id="dn">▼ 아래로</button></div>`}`,
+  {
+    save: async () => {
+      const name = val("name"); if (!name) return toast("품목명을 적어 주세요", true);
+      const row = {name, category_id: +val("cat"), description: val("desc") || null, spec: val("spec") || null,
+        price_text: val("price") || null, note: val("note") || null, published: fv("pub").checked, images: imgList, image_url: null};
+      if (isNew || row.category_id !== p.category_id) {
+        const s = P.filter(x => x.category_id === row.category_id); row.sort = s.length ? Math.max(...s.map(x => x.sort)) + 1 : 0;
+      }
+      const {error} = isNew ? await sb.from("products").insert(row) : await sb.from("products").update(row).eq("id", p.id);
+      if (error) return fail(error, "저장");
+      dropRemoved(before, imgList);
+      toast("저장했습니다"); closeSheet(); vPrd();
+    },
+    del: isNew ? null : async () => {
+      if (!confirm(`'${p.name}' 품목을 삭제할까요? 되돌릴 수 없습니다.\n잠시 내리기만 하려면 '쇼핑몰에 보이기'를 끄세요.`)) return;
+      const {error} = await sb.from("products").delete().eq("id", p.id);
+      if (error) return fail(error, "삭제");
+      dropRemoved(before, []); toast("삭제했습니다"); closeSheet(); vPrd();
+    },
+  });
+  if (!isNew) { $("#up").onclick = () => move("products", sibs, p.id, -1).then(vPrd); $("#dn").onclick = () => move("products", sibs, p.id, 1).then(vPrd); }
+}
+
+/* =========================================================
+   공동구매
+   ========================================================= */
+let G = [];
+async function vGB() {
+  const {data, error} = await sb.from("groupbuys").select("*").order("ends_on", {ascending: false});
+  if (tab !== "gb") return;
+  if (error) return fail(error, "불러오기");
+  G = data; const t = todayKST();
+  const row = g => {
+    const cur = g.cur_count + g.cur_offset, pct = Math.min(100, Math.round(cur / g.goal * 100)), ended = g.ends_on < t;
+    return `<div class="li" data-g="${g.id}"><span class="th" ${thumb(g.images, g.image_url)}>${(g.images?.length || g.image_url) ? "" : "사진"}</span>
+      <div class="bd"><div class="tags">${ended ? `<span class="tag off">마감</span>` : `<span class="tag or">진행 중</span>`}${g.published ? "" : `<span class="tag off">숨김</span>`}</div>
+        <b>${esc(g.name)}</b><span>${g.ends_on.slice(5).replace("-", ".")} 마감 · ${cur}/${g.goal}${esc(g.unit || "개")} (${pct}%) · 온라인 신청 ${g.cur_count}</span>
+        <div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
+  };
+  const live = G.filter(g => g.ends_on >= t), past = G.filter(g => g.ends_on < t);
+  $("#main").innerHTML = `<div class="pg">
+    <div class="h"><h2>공동구매</h2><span>진행 ${live.length} · 마감 ${past.length}</span></div>
+    ${live.length ? live.map(row).join("") : `<div class="empty">진행 중인 공동구매가 없습니다.</div>`}
+    <button class="add" type="button" id="addG">+ 공동구매 추가</button>
+    ${past.length ? `<div class="h" style="margin-top:32px"><h2 style="font-size:17px;color:var(--sub)">마감된 공동구매</h2></div>${past.map(row).join("")}` : ""}
+  </div>`;
+  $("#main").querySelectorAll("[data-g]").forEach(r => r.onclick = () => editGB(G.find(x => x.id === r.dataset.g)));
+  $("#addG").onclick = () => editGB({published: true, goal: 30, unit: "개", cur_count: 0, cur_offset: 0, starts_on: todayKST()});
+}
+function editGB(g) {
+  const isNew = !g.id;
+  const before = g.images?.length ? [...g.images] : (g.image_url ? [g.image_url] : []);
+  openSheet(isNew ? "공동구매 추가" : "공동구매 편집", `
+    ${imgField(before, "groupbuys")}
+    <label>상품명<input name="name" value="${esc(g.name || "")}" maxlength="80"></label>
+    <label>설명<textarea name="desc" rows="3" maxlength="1000">${esc(g.description || "")}</textarea></label>
+    <div class="two"><label>정가 (원)<input name="reg" inputmode="numeric" value="${g.regular_price ?? ""}"></label>
+      <label>공동구매가 (원)<input name="sale" inputmode="numeric" value="${g.sale_price ?? ""}"></label></div>
+    <div class="two"><label>목표 수량<input name="goal" inputmode="numeric" value="${g.goal ?? ""}"></label>
+      <label>단위<input name="unit" value="${esc(g.unit || "개")}" maxlength="10" placeholder="개 · 대 · 통 · 세트"></label></div>
+    <div class="two"><label>시작일<input name="start" type="date" value="${g.starts_on || ""}"></label>
+      <label>마감일<input name="end" type="date" value="${g.ends_on || ""}"></label></div>
+    ${isNew ? "" : `<div class="ro"><span>온라인 신청 수량 (자동 집계)</span><b>${g.cur_count}${esc(g.unit || "")}</b></div>`}
+    <label>전화·현장 접수 수량<input name="off" inputmode="numeric" value="${g.cur_offset ?? 0}"><span class="hint">온라인 신청 외에 따로 받은 수량. 현황 게이지에 더해집니다.</span></label>
+    <div class="sw">쇼핑몰·카드뉴스에 보이기<input type="checkbox" name="pub" ${g.published !== false ? "checked" : ""}></div>`,
+  {
+    save: async () => {
+      const name = val("name"); if (!name) return toast("상품명을 적어 주세요", true);
+      if (!val("end")) return toast("마감일을 정해 주세요", true);
+      if (!(num("goal") > 0)) return toast("목표 수량을 1 이상으로 적어 주세요", true);
+      const row = {name, description: val("desc") || null, regular_price: num("reg"), sale_price: num("sale"), goal: num("goal"),
+        unit: val("unit") || "개", starts_on: val("start") || todayKST(), ends_on: val("end"), cur_offset: num("off") || 0,
+        published: fv("pub").checked, images: imgList, image_url: null};
+      const {error} = isNew ? await sb.from("groupbuys").insert(row) : await sb.from("groupbuys").update(row).eq("id", g.id);
+      if (error) return fail(error, "저장");
+      dropRemoved(before, imgList); toast("저장했습니다"); closeSheet(); vGB();
+    },
+    del: isNew ? null : async () => {
+      if (!confirm(`'${g.name}' 공동구매를 삭제할까요?\n들어온 신청 ${g.cur_count ? "(" + g.cur_count + g.unit + ")" : ""}도 함께 지워집니다. 내리기만 하려면 '보이기'를 끄세요.`)) return;
+      const {error} = await sb.from("groupbuys").delete().eq("id", g.id);
+      if (error) return fail(error, "삭제");
+      dropRemoved(before, []); toast("삭제했습니다"); closeSheet(); vGB();
+    },
+  });
+}
+
+/* =========================================================
+   공지
+   ========================================================= */
+let N = [];
+async function vNT() {
+  const {data, error} = await sb.from("notices").select("*").order("sort").order("created_at", {ascending: false});
+  if (tab !== "nt") return;
+  if (error) return fail(error, "불러오기");
+  N = data; const t = todayKST();
+  const live = n => n.published && (!n.show_from || n.show_from <= t) && (!n.hide_after || n.hide_after >= t);
+  $("#main").innerHTML = `<div class="pg">
+    <div class="h"><h2>공지사항</h2><span>카드뉴스 02 공지</span></div>
+    ${N.length ? N.map(n => `<div class="li" data-n="${n.id}"><div class="bd">
+      <div class="tags"><span class="tag bl">${esc(n.category)}</span>${live(n) ? `<span class="tag gr">노출 중</span>` : `<span class="tag off">${!n.published ? "숨김" : n.hide_after && n.hide_after < t ? "기간 지남" : "대기"}</span>`}</div>
+      <b>${esc(n.title)}</b><span>${esc(n.when_text || "")}${n.hide_after ? ` · ${n.hide_after.slice(5).replace("-", ".")}까지 노출` : ""}</span></div></div>`).join("")
+      : `<div class="empty">등록된 공지가 없습니다.</div>`}
+    <button class="add" type="button" id="addN">+ 공지 추가</button>
+  </div>`;
+  $("#main").querySelectorAll("[data-n]").forEach(r => r.onclick = () => editNT(N.find(x => x.id === r.dataset.n)));
+  $("#addN").onclick = () => editNT({category: "공지", published: true, rows: []});
+}
+function editNT(n) {
+  const isNew = !n.id;
+  const rowsTxt = (n.rows || []).map(([k, v]) => `${k}: ${v}`).join("\n");
+  openSheet(isNew ? "공지 추가" : "공지 편집", `
+    <label>분류<select name="cat">${["공지", "교육", "행사"].map(c => `<option ${c === n.category ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+    <label>제목<input name="title" value="${esc(n.title || "")}" maxlength="120"></label>
+    <label>일시<input name="when" value="${esc(n.when_text || "")}" placeholder="예: 12.18(금) 14:00"></label>
+    <label>내용<textarea name="body" rows="4" maxlength="2000">${esc(n.body || "")}</textarea></label>
+    <label>세부 항목<textarea name="rows" rows="3" placeholder="한 줄에 하나씩&#10;장소: 송파구지회 교육장&#10;대상: 회원사 정비 인력">${esc(rowsTxt)}</textarea><span class="hint">'항목: 내용' 형식으로 한 줄씩 적으면 표로 나옵니다.</span></label>
+    <div class="two"><label>노출 시작<input name="from" type="date" value="${n.show_from || ""}"></label>
+      <label>노출 종료<input name="to" type="date" value="${n.hide_after || ""}"></label></div>
+    <p class="hint" style="margin:0">날짜를 비우면 계속 노출됩니다. 종료일이 지나면 자동으로 내려갑니다.</p>
+    <div class="sw">카드뉴스에 보이기<input type="checkbox" name="pub" ${n.published !== false ? "checked" : ""}></div>
+    ${isNew ? "" : `<div class="ord"><button type="button" id="up">▲ 위로</button><button type="button" id="dn">▼ 아래로</button></div>`}`,
+  {
+    save: async () => {
+      const title = val("title"); if (!title) return toast("제목을 적어 주세요", true);
+      const rows = val("rows").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.search(/[:：]/); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ["", l]; });
+      const row = {category: val("cat"), title, when_text: val("when") || null, body: val("body") || null, rows,
+        show_from: val("from") || null, hide_after: val("to") || null, published: fv("pub").checked};
+      if (isNew) row.sort = N.length ? Math.max(...N.map(x => x.sort)) + 1 : 0;
+      const {error} = isNew ? await sb.from("notices").insert(row) : await sb.from("notices").update(row).eq("id", n.id);
+      if (error) return fail(error, "저장");
+      toast("저장했습니다"); closeSheet(); vNT();
+    },
+    del: isNew ? null : async () => {
+      if (!confirm(`'${n.title}' 공지를 삭제할까요?`)) return;
+      const {error} = await sb.from("notices").delete().eq("id", n.id);
+      if (error) return fail(error, "삭제");
+      toast("삭제했습니다"); closeSheet(); vNT();
+    },
+  });
+  if (!isNew) { $("#up").onclick = () => move("notices", N, n.id, -1).then(vNT); $("#dn").onclick = () => move("notices", N, n.id, 1).then(vNT); }
+}
+
+/* =========================================================
+   설정
+   ========================================================= */
+async function vSet() {
+  const [s, a, e] = await Promise.all([
+    sb.from("site_settings").select("*").single(),
+    sb.from("admin_settings").select("*").single(),
+    sb.from("admin_emails").select("*").order("created_at")]);
+  if (tab !== "set") return;
+  if (s.error || a.error) return fail(s.error || a.error, "불러오기");
+  const S = s.data, A = a.data;
+  $("#main").innerHTML = `<div class="pg dk"><div class="fs">
+    <div class="sec"><h3>지회 정보</h3>
+      <label>대표 전화<input id="tel" value="${esc(S.tel || "")}"></label>
+      <label>카카오톡 채널 주소<input id="kakao" value="${esc(S.kakao_url || "")}" placeholder="https://pf.kakao.com/..."></label>
+      <label>주문·신청 알림 받을 메일<textarea id="mails" rows="2" placeholder="한 줄에 하나씩">${esc((A.notify_emails || []).join("\n"))}</textarea>
+        <span class="hint">주문 요청·공동구매 신청이 들어오면 이 주소로 메일이 갑니다. (메일 발송 연결 후 작동)</span></label>
+      <button class="btn bl" type="button" id="saveSet">저장</button></div>
+    <div class="sec"><h3>관리자</h3><div class="adm"><ul>${e.data.map(x => `<li><span>${esc(x.email)}</span><span class="hint">${esc(x.name || "")}</span></li>`).join("")}</ul></div>
+      <p class="hint" style="margin:0">관리자 추가·삭제는 개발 담당에게 요청해 주세요.</p></div>
+    <div class="sec"><h3>내 계정</h3>
+      <label>새 비밀번호<input id="npw" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상"></label>
+      <button class="btn gh" type="button" id="chPw">비밀번호 바꾸기</button>
+      <button class="btn gh" type="button" id="out">로그아웃</button></div>
+    <div class="sec"><h3>바로가기</h3>
+      <a href="https://songpa-mall.pages.dev" target="_blank" rel="noopener">쇼핑몰 ↗</a>
+      <a href="https://songpa-brief.pages.dev" target="_blank" rel="noopener">모닝 브리핑 ↗</a></div>
+  </div></div>`;
+  $("#saveSet").onclick = async () => {
+    const mails = $("#mails").value.split(/[\n,]/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    const bad = mails.find(m => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)); if (bad) return toast(`메일 주소를 확인해 주세요: ${bad}`, true);
+    const r1 = await sb.from("site_settings").update({tel: $("#tel").value.trim(), kakao_url: $("#kakao").value.trim() || null}).eq("id", 1);
+    const r2 = await sb.from("admin_settings").update({notify_emails: mails}).eq("id", 1);
+    if (r1.error || r2.error) return fail(r1.error || r2.error, "저장");
+    toast("저장했습니다");
+  };
+  $("#chPw").onclick = async () => {
+    const pw = $("#npw").value; if (pw.length < 8) return toast("8자 이상으로 정해 주세요", true);
+    const {error} = await sb.auth.updateUser({password: pw}); if (error) return fail(error, "변경");
+    $("#npw").value = ""; toast("비밀번호를 바꿨습니다");
+  };
+  $("#out").onclick = async () => { await sb.auth.signOut(); show("login"); };
+}
+
+boot();
+</script>
+</body>
+</html>
