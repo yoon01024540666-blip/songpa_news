@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
-:root{--bg:#0A0A0B;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;
+:root{--bg:#0A0A0B;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;--orange:#FF7A1A;
   --l-ink:#0A0A0B;--l-body:#3A3A3F;--l-blue:#006E8C}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg)}
@@ -32,15 +32,47 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .top .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
 .top .meta span{font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--sub)}
 .top .meta a{font-size:13px;font-weight:600;letter-spacing:.06em}
-.hero{padding:30px 24px 28px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.hero{padding:30px 24px 30px}
 .hero .big{font-size:92px;font-weight:700;line-height:.84;letter-spacing:-.015em;color:#fff}
 .hero .big i{font-style:normal;color:var(--blue)}
-.hero h1{margin:22px 0 0;font-size:20px;font-weight:800;letter-spacing:-.03em;color:#fff}
-.hero p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--sub)}
-.hero .stat{margin-top:20px;display:flex;gap:22px}
-.hero .stat div{display:flex;flex-direction:column;gap:3px}
-.hero .stat b{font-size:30px;font-weight:600;line-height:.9;color:#fff}
-.hero .stat span{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--dim)}
+/* 공동구매 */
+.gbx{background:var(--orange);color:#0A0A0B;padding:18px 0 26px}
+.gbx[hidden]{display:none}
+.gbx-h{padding:0 24px 14px;display:flex;justify-content:space-between;align-items:baseline}
+.gbx-h span{font-size:14px;font-weight:700;letter-spacing:.18em}
+.gbx-h span+span{letter-spacing:.06em;color:#5A2706}
+.gbx-img{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gbx-img::-webkit-scrollbar{display:none}
+.gbx-img figure{flex:none;width:100%;margin:0;aspect-ratio:4/3;scroll-snap-align:start;scroll-snap-stop:always;background:#141416;position:relative;overflow:hidden}
+.gbx-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.ph b{font-size:120px;font-weight:700;line-height:.8;color:var(--orange)}
+.ph span{font-size:13px;font-weight:600;letter-spacing:.06em;color:#6E6E73}
+.gbx .dots{margin-top:12px;display:flex;justify-content:center;gap:6px}
+.gbx .dots i{width:6px;height:6px;border-radius:50%;background:rgba(10,10,11,.25)}
+.gbx .dots i.on{background:#0A0A0B}
+.gbx-body{padding:18px 24px 0;display:flex;flex-direction:column}
+.gbx .tag{display:flex;align-items:baseline;gap:8px}
+.gbx .tag b{font-size:22px;font-weight:700;line-height:1}
+.gbx .tag span{font-size:13px;font-weight:600;color:#5A2706}
+.gbx h2{margin:10px 0 0;font-size:23px;font-weight:800;line-height:1.3;letter-spacing:-.03em}
+.gbx p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#4A1F00}
+.price{margin-top:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price s{font-size:14px;color:#6B2E05}
+.price b{font-size:42px;font-weight:700;line-height:.9}
+.price b small{font-family:'Pretendard Variable',sans-serif;font-size:16px;font-weight:700;margin-left:2px}
+.price em{font-style:normal;font-size:16px;font-weight:800;color:#fff}
+.prog{margin-top:16px;height:6px;background:rgba(10,10,11,.18)}
+.prog i{display:block;height:100%;background:#0A0A0B;transition:width .25s}
+.progt{margin-top:7px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3A1802}
+.qtyr{margin-top:20px;padding-top:6px;border-top:1px solid rgba(10,10,11,.25);display:flex;justify-content:space-between;align-items:center}
+.qtyr>span,.sum>span{font-size:14px;font-weight:700}
+.stp{display:flex;align-items:center}
+.stp button{width:44px;height:48px;border:0;background:transparent;color:#0A0A0B;font-size:26px;cursor:pointer;padding:0}
+.stp output{min-width:40px;text-align:center;font-size:28px;font-weight:700}
+.sum{display:flex;justify-content:space-between;align-items:baseline}
+.sum b{font-size:26px;font-weight:700}
+.gbgo{margin-top:16px;min-height:56px;border:0;background:#0A0A0B;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 
 .sec{padding:44px 24px 0}
 .sh{margin-bottom:14px;display:flex;align-items:center;gap:14px}
@@ -93,6 +125,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .sheet{width:100%;max-width:480px;background:#fff;color:var(--l-ink);padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
 .sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .sheet .hd span{font-size:12px;font-weight:800;color:var(--l-blue)}
+.sheet.gb .hd span{color:#C2410C}.sheet.gb .go{background:#C2410C}
 .sheet .hd b{display:block;margin-top:4px;font-size:20px;font-weight:800;letter-spacing:-.02em}
 .sheet .x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;cursor:pointer}
 .picked{margin:0;padding:0;list-style:none;border-top:1px solid #E5E5EA}
@@ -119,11 +152,23 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
     <div class="meta cd"><span>PARTS MALL</span><a id="telTop" href="tel:024484550">02-448-4550</a></div>
   </header>
 
-  <section class="hero">
-    <div class="big cd">PARTS<br><i>MALL</i></div>
-    <h1>회원 전용 부품 · 용품 주문</h1>
-    <p>담아서 요청하면 지회가 단가와 납기를 확인해 전화드립니다.</p>
-    <div class="stat"><div><b class="cd" id="stN">60</b><span class="cd">ITEMS</span></div><div><b class="cd" id="stC">3</b><span class="cd">GROUPS</span></div></div>
+  <section class="hero"><div class="big cd">PARTS<br><i>MALL</i></div></section>
+
+  <section class="gbx" id="gbx" hidden>
+    <div class="gbx-h cd"><span>GROUP BUY</span><span id="gbPage"></span></div>
+    <div class="gbx-img" id="gbImgs"></div>
+    <div class="dots" id="gbDots"></div>
+    <div class="gbx-body">
+      <div class="tag"><b class="cd" id="gbD"></b><span id="gbEnd"></span></div>
+      <h2 id="gbName"></h2>
+      <p id="gbDesc"></p>
+      <div class="price"><s id="gbReg"></s><b class="cd" id="gbSale"></b><em class="cd" id="gbOff"></em></div>
+      <div class="prog"><i id="gbBar"></i></div>
+      <div class="progt"><span id="gbCur"></span><span class="cd" id="gbPct"></span></div>
+      <div class="qtyr"><span>수량</span><div class="stp"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><output class="cd" id="gbQ">1</output><button type="button" data-q="1" aria-label="수량 더하기">+</button></div></div>
+      <div class="sum"><span>합계</span><b class="cd" id="gbSum"></b></div>
+      <button class="gbgo" type="button" id="gbGo">공동구매 신청</button>
+    </div>
   </section>
 
   <main id="cats"><div class="sec"><div class="state">품목을 불러오는 중입니다…</div></div></main>
@@ -141,7 +186,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 <div class="ov" id="ov" aria-hidden="true">
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="hd">
-      <div><span>주문 요청</span><b id="sheetTitle">담은 품목</b></div>
+      <div><span id="sheetKind">주문 요청</span><b id="sheetTitle">담은 품목</b></div>
       <button class="x" type="button" id="closeSheet" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#0A0A0B" stroke-width="2"/></svg></button>
     </div>
     <ul class="picked" id="picked"></ul>
@@ -154,7 +199,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
       <div class="note">결제는 지회와 통화 후 진행됩니다. 남겨주신 연락처는 주문 확인 용도로만 씁니다.</div>
     </form>
     <div class="done">
-      <b>주문 요청이 접수됐습니다</b>
+      <b id="doneT">주문 요청이 접수됐습니다</b>
       <p>지회에서 확인 후 연락드리겠습니다.</p>
       <button type="button" id="doneBtn">확인</button>
     </div>
@@ -191,8 +236,7 @@ async function load() {
     }
     const tops = cats.filter(c => !c.parent_id);
     const kids = id => cats.filter(c => c.parent_id === id);
-    $("#stN").textContent = prods.length; $("#stC").textContent = cats.length - tops.length;
-    const row = (p, j) => {
+        const row = (p, j) => {
       const sub = [p.spec, p.price_text, p.note].filter(Boolean).join(" · ");
       return `<div class="row" data-id="${p.id}"><span class="ix cd">${String(j).padStart(2, "0")}</span>
         <div class="nm">${esc(p.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
@@ -234,8 +278,74 @@ $("#cats").addEventListener("click", e => {
   $("#cart").classList.toggle("show", cart.size > 0);
 });
 
+/* ---------- 공동구매 ---------- */
+let gbs = [], gi = 0, gq = 1, mode = "order";
+const won = n => n == null ? "" : Number(n).toLocaleString("ko-KR");
+const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const WD = ["일","월","화","수","목","금","토"];
+async function loadGB(keep) {
+  try {
+    gbs = await api("groupbuys?select=id,name,description,regular_price,sale_price,unit,goal,ends_on,image_url,cur_count,cur_offset&ends_on=gte." + todayKST() + "&order=ends_on");
+  } catch (_) { gbs = []; }
+  if (!gbs.length) { $("#gbx").hidden = true; return; }
+  $("#gbx").hidden = false;
+  if (!keep) {
+    $("#gbImgs").innerHTML = gbs.map((g, i) => `<figure>${g.image_url
+      ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="${i ? "lazy" : "eager"}">`
+      : `<div class="ph"><b class="cd">${String(i + 1).padStart(2, "0")}</b><span>이미지 준비 중</span></div>`}</figure>`).join("");
+    $("#gbDots").innerHTML = gbs.length > 1 ? gbs.map(() => "<i></i>").join("") : "";
+    gi = 0;
+  }
+  showGB(gi, keep);
+}
+function showGB(i, keepQty) {
+  gi = i; const g = gbs[i]; if (!g) return;
+  if (!keepQty) gq = 1;
+  const cur = (g.cur_count || 0) + (g.cur_offset || 0), pct = Math.min(100, Math.round(cur / g.goal * 100));
+  const dd = Math.round((Date.parse(g.ends_on) - Date.parse(todayKST())) / 864e5), e = new Date(g.ends_on + "T00:00:00");
+  $("#gbPage").textContent = gbs.length > 1 ? `${i + 1} / ${gbs.length}` : "";
+  $("#gbD").textContent = dd ? "D-" + dd : "D-DAY";
+  $("#gbEnd").textContent = `${e.getMonth() + 1}.${e.getDate()}(${WD[e.getDay()]}) 마감`;
+  $("#gbName").textContent = g.name;
+  $("#gbDesc").textContent = g.description || ""; $("#gbDesc").hidden = !g.description;
+  const sale = g.sale_price, reg = g.regular_price;
+  $("#gbReg").textContent = reg && sale && reg > sale ? won(reg) + "원" : "";
+  $("#gbSale").innerHTML = sale ? `${won(sale)}<small>원</small>` : `<small>가격 문의</small>`;
+  $("#gbOff").textContent = reg && sale && reg > sale ? Math.round((1 - sale / reg) * 100) + "%" : "";
+  $("#gbBar").style.width = pct + "%";
+  $("#gbCur").textContent = `목표 ${g.goal}${g.unit || "개"} 중 ${cur}${g.unit || "개"} 신청`;
+  $("#gbPct").textContent = pct + "%";
+  document.querySelectorAll("#gbDots i").forEach((d, k) => d.classList.toggle("on", k === i));
+  updQ();
+}
+function updQ() {
+  const g = gbs[gi]; $("#gbQ").textContent = gq;
+  $("#gbSum").textContent = g.sale_price ? won(g.sale_price * gq) + "원" : "문의";
+}
+$("#gbImgs").addEventListener("scroll", () => {
+  const el = $("#gbImgs"), i = Math.round(el.scrollLeft / el.clientWidth);
+  if (i !== gi && gbs[i]) showGB(i);
+}, {passive: true});
+document.querySelector(".stp").addEventListener("click", e => {
+  const d = Number(e.target.dataset.q); if (!d) return;
+  gq = Math.min(999, Math.max(1, gq + d)); updQ();
+});
+$("#gbGo").onclick = () => {
+  const g = gbs[gi]; mode = "gb";
+  $("#sheetKind").textContent = "공동구매 신청"; $("#sheetTitle").textContent = g.name;
+  $("#picked").innerHTML = `<li>수량<b>${gq}${esc(g.unit || "개")}</b></li><li>합계<b>${$("#gbSum").textContent}</b></li>`;
+  $("#go").textContent = "공동구매 신청하기"; $("#doneT").textContent = "공동구매 신청이 접수됐습니다";
+  $("#sheet").classList.add("gb"); showSheet();
+};
+
 function openSheet() {
+  mode = "order"; $("#sheet").classList.remove("gb");
+  $("#sheetKind").textContent = "주문 요청"; $("#sheetTitle").textContent = "담은 품목";
+  $("#go").textContent = "주문 요청 보내기"; $("#doneT").textContent = "주문 요청이 접수됐습니다";
   $("#picked").innerHTML = [...cart.values()].map(v => `<li>${esc(v.name)}<b>${v.qty}개</b></li>`).join("");
+  showSheet();
+}
+function showSheet() {
   $("#sheet").classList.remove("ok"); $("#err").style.display = "none";
   $("#ov").classList.add("show"); $("#ov").setAttribute("aria-hidden", "false");
 }
@@ -251,9 +361,19 @@ $("#form").addEventListener("submit", async e => {
   const fail = m => { err.textContent = m; err.style.display = "block"; };
   if (!shop) return fail("상호를 입력해 주세요.");
   if (!/^[0-9+\-() ]{8,20}$/.test(tel)) return fail("연락처를 숫자로 입력해 주세요.");
-  if (!cart.size) return fail("담은 품목이 없습니다.");
+  if (mode === "order" && !cart.size) return fail("담은 품목이 없습니다.");
   $("#go").disabled = true;
   try {
+    if (mode === "gb") {
+      const r = await fetch(SB_URL + "/rest/v1/groupbuy_applications", {
+        method: "POST",
+        headers: {...H, "Content-Type": "application/json", Prefer: "return=minimal"},
+        body: JSON.stringify({groupbuy_id: gbs[gi].id, shop_name: shop, tel, qty: gq, memo: memo || null}),
+      });
+      if (!r.ok) throw new Error(r.status);
+      $("#sheet").classList.add("ok"); f.reset(); gq = 1; loadGB(true);
+      return;
+    }
     const items = [...cart.entries()].map(([id, v]) => ({product_id: id, name: v.name, qty: v.qty}));
     const r = await fetch(SB_URL + "/rest/v1/order_requests", {
       method: "POST",
@@ -271,6 +391,7 @@ $("#form").addEventListener("submit", async e => {
 $("#form").addEventListener("input", () => { $("#err").style.display = "none"; });
 $("#doneBtn").onclick = closeSheet;
 load();
+loadGB();
 </script>
 </body>
 </html>
