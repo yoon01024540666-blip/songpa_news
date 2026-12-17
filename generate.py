@@ -686,6 +686,63 @@ def build_notices(today: dt.date) -> list[dict]:
     return out
 
 
+# ─────────────────────────── 8. 카톡 공유 썸네일·소개 글 ───────────────────────────
+INTRO = "서울특별시자동차전문정비사업조합 송파구지회가 매일 아침 전하는 정비업 브리핑"
+
+
+def today_line(recalls, auto_news, oil, weather) -> str:
+    parts = []
+    if recalls:
+        parts.append(f"리콜·무상수리 {len(recalls)}건")
+    if auto_news:
+        parts.append(f"정비뉴스 {len(auto_news)}건")
+    if oil:
+        parts.append(f"휘발유 {oil['gasoline']}원")
+    if weather:
+        parts.append(f"{weather['sky']} {weather['tmax']}/{weather['tmin']}°")
+    return " · ".join(parts)
+
+
+def make_og_image(path: Path, today: dt.date, line: str) -> None:
+    """1200×630 카톡·SNS 미리보기 이미지"""
+    from PIL import Image, ImageDraw, ImageFont
+    F = ROOT / "assets" / "fonts"
+    W, H = 1200, 630
+    im = Image.new("RGB", (W, H), "#0A0A0B")
+    d = ImageDraw.Draw(im)
+    pt_xb = lambda s: ImageFont.truetype(str(F / "Pretendard-ExtraBold.otf"), s)
+    pt_sb = lambda s: ImageFont.truetype(str(F / "Pretendard-SemiBold.otf"), s)
+    bc_sb = lambda s: ImageFont.truetype(str(F / "BarlowCondensed-SemiBold.ttf"), s)
+    bc_b = lambda s: ImageFont.truetype(str(F / "BarlowCondensed-Bold.ttf"), s)
+    # 로고
+    logo = Image.open(ROOT / "assets" / "logo_white.png").convert("RGBA")
+    lw = 200
+    logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
+    im.paste(logo, (72, 64), logo)
+    # 오른쪽 위 라벨
+    f = bc_sb(30)
+    for i, (txt, col) in enumerate([("TODAY BRIEF", "#8E8E93"), (f"NO. {next_issue_no(today)}", "#5E5E64")]):
+        w = d.textlength(" ".join(txt), font=f)
+        d.text((W - 72 - w, 72 + i * 40), " ".join(txt), font=f, fill=col)
+    # 날짜
+    big = bc_sb(250)
+    mmdd = f"{today:%m.%d}"
+    x0, y_base = 64, 470
+    d.text((x0, y_base), mmdd, font=big, fill="#FFFFFF", anchor="ls")
+    wx = x0 + d.textlength(mmdd, font=big) + 20
+    d.text((wx, y_base - 62), today.strftime("%a").upper(), font=bc_b(58), fill="#22B8E0", anchor="ls")
+    d.text((wx, y_base - 8), str(today.year), font=bc_sb(42), fill="#8E8E93", anchor="ls")
+    # 제목·요약
+    d.text((W - 72, 330), "송파 모닝", font=pt_xb(64), fill="#FFFFFF", anchor="rs")
+    d.text((W - 72, 410), "브리핑", font=pt_xb(64), fill="#FFFFFF", anchor="rs")
+    d.line([(72, 528), (W - 72, 528)], fill="#26262A", width=2)
+    f = pt_sb(32)
+    while line and d.textlength(line, font=f) > W - 144:
+        line = line.rsplit(" · ", 1)[0]
+    d.text((72, 578), line or INTRO, font=f, fill="#C7C7CC", anchor="ls")
+    im.save(path, optimize=True)
+
+
 # ─────────────────────────── 7. 렌더링 ───────────────────────────
 def data_uri(path: Path) -> str:
     mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
@@ -758,7 +815,8 @@ def main() -> int:
     groupbuys = build_groupbuys(today)
     notices = build_notices(today)
 
-    tip = cfg("OG_DESCRIPTION") or (recalls[0]["headline"] if recalls else (news[0]["headline"] if news else ""))
+    line = today_line(recalls, auto_news, oil, weather)
+    tip = cfg("OG_DESCRIPTION") or (f"{INTRO}. 오늘 {line}" if line else INTRO)
     logo = ROOT / "assets" / "logo_white.png"
     apply_url = cfg("GROUPBUY_APPLY_URL")  # 1차: 비어 있음 → 신청은 화면 흐름만(더미)
     ctx = {
@@ -769,7 +827,8 @@ def main() -> int:
               "wd_en": today.strftime("%a").upper(), "full_ko": f"{today.year}년 {today.month}월 {today.day}일 {weekday}요일"},
         "og_site_name": cfg("OG_SITE_NAME", "카포스 송파구지회"),
         "og_title": f"카포스 송파 모닝 브리핑 · {today.month}월 {today.day}일({weekday})",
-        "og_description": tip, "og_url": cfg("OG_URL"), "og_image": cfg("OG_IMAGE"),
+        "og_description": tip, "og_url": cfg("OG_URL"),
+        "og_image": cfg("OG_IMAGE") or ((cfg("OG_URL").rstrip("/") + f"/og.png?d={today:%Y%m%d}") if cfg("OG_URL") else ""),
         "logo_src": data_uri(logo),
         "news": news, "auto_news": auto_news, "recalls": recalls, "oil": oil, "weather": weather,
         "groupbuys": groupbuys, "notices": notices,
@@ -782,6 +841,10 @@ def main() -> int:
     out = Path(args.out) if args.out else ROOT / "out" / f"{today:%Y%m%d}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(ctx), encoding="utf-8")
+    try:
+        make_og_image(out.parent / "og.png", today, line)
+    except Exception as e:
+        log.warning("썸네일 생성 실패: %s", e)
     status = {
         "generated_at": dt.datetime.now(KST).isoformat(timespec="seconds"),
         "elapsed_sec": round((dt.datetime.now(KST) - started).total_seconds(), 1),
