@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0B">
+<title>CARPOS 송파구지회 회원 쇼핑몰</title>
+<meta name="description" content="서울특별시자동차전문정비사업조합 송파구지회 회원 전용 부품·용품 주문 요청">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CARPOS 송파구지회">
+<meta property="og:title" content="송파구지회 회원 쇼핑몰">
+<meta property="og:description" content="필요한 부품·용품을 담아 주문 요청하면 지회에서 연락드립니다.">
+<meta property="og:locale" content="ko_KR">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#0A0A0B;--line:#26262A;--ink:#F2F2F2;--sub:#8E8E93;--dim:#6E6E73;--blue:#22B8E0;
+  --l-ink:#0A0A0B;--l-body:#3A3A3F;--l-blue:#006E8C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:120px}
+.cd{font-family:'Barlow Condensed','Pretendard Variable',sans-serif}
+a{color:var(--blue);text-decoration:none}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+
+.top{padding:22px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.top img{width:88px;height:auto;display:block}
+.top .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
+.top .meta span{font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--sub)}
+.top .meta a{font-size:13px;font-weight:600;letter-spacing:.06em}
+.hero{padding:34px 24px 26px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.hero h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.15;color:#fff}
+.hero p{margin:0;font-size:15px;line-height:1.6;color:#A8A8AE}
+.hero .how{margin-top:6px;display:flex;gap:18px;font-size:13px;color:var(--sub)}
+.hero .how b{color:var(--blue);font-weight:700;margin-right:4px}
+
+.sec{padding:40px 24px 0}
+.sh{margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.sh .no{font-size:56px;font-weight:600;line-height:.85;letter-spacing:-.01em;color:var(--blue)}
+.sh div{display:flex;flex-direction:column;gap:2px}
+.sh span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
+.sh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.list{border-bottom:1px solid var(--line)}
+.row{min-height:58px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row .nm{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 0}
+.row .nm b{font-size:16px;font-weight:600;line-height:1.4;color:var(--ink)}
+.row .nm span{font-size:12px;color:var(--dim)}
+.row.on .nm b{color:#fff}
+.add{flex:none;height:44px;padding:0 2px 0 14px;border:0;background:transparent;color:var(--blue);font-size:14px;font-weight:700;cursor:pointer}
+.step{flex:none;display:none;align-items:center}
+.row.on .add{display:none}.row.on .step{display:flex}
+.step button{width:40px;height:44px;border:0;background:transparent;color:var(--blue);font-size:22px;font-weight:500;cursor:pointer}
+.step output{min-width:28px;text-align:center;font-size:22px;font-weight:600;color:#fff}
+.state{padding:18px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--sub)}
+
+.foot{padding:36px 24px 20px;display:flex;flex-direction:column;gap:6px}
+.foot b{font-size:15px;font-weight:600;letter-spacing:.06em;color:#C7C7CC}
+.foot span{font-size:12px;color:var(--sub)}
+.foot a{margin-top:8px;font-size:14px;font-weight:600}
+
+/* 하단 주문 바 */
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;transform:translateY(110%);transition:transform .2s}
+.cart.show{transform:none}
+.cart button{width:100%;max-width:480px;min-height:64px;padding:0 24px calc(env(safe-area-inset-bottom));border:0;background:var(--blue);color:#050607;
+  display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800;cursor:pointer}
+.cart button span{font-size:14px;font-weight:700;color:#06262F}
+
+/* 주문 요청창 */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.72);display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:480px;background:#fff;color:var(--l-ink);padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet .hd span{font-size:12px;font-weight:800;color:var(--l-blue)}
+.sheet .hd b{display:block;margin-top:4px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sheet .x{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;cursor:pointer}
+.picked{margin:0;padding:0;list-style:none;border-top:1px solid #E5E5EA}
+.picked li{padding:10px 0;border-bottom:1px solid #E5E5EA;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.picked li span{color:var(--dim);font-size:13px}
+.picked li b{flex:none;font-weight:700}
+.sheet form{display:flex;flex-direction:column;gap:12px;margin:0}
+.sheet label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--l-body)}
+.sheet input,.sheet textarea{min-height:48px;padding:12px;border:1px solid #C7C7CC;border-radius:0;font-size:16px;font-family:inherit;width:100%;resize:vertical}
+.go{margin-top:4px;min-height:52px;border:0;background:var(--l-ink);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.5}
+.note{font-size:12px;line-height:1.5;color:var(--dim)}
+.err{font-size:13px;color:#B42318;display:none}
+.done{display:none;padding:8px 0 4px;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.done b{font-size:18px;font-weight:800}.done p{margin:0;font-size:14px;color:var(--l-body)}
+.done button{margin-top:6px;width:100%;min-height:48px;border:1px solid var(--l-ink);background:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.sheet.ok form,.sheet.ok .picked{display:none}.sheet.ok .done{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="https://songpa-brief.pro/"><img src="logo.png" alt="카포스 서울특별시자동차전문정비사업조합 송파구지회"></a>
+    <div class="meta cd"><span>PARTS MALL</span><a id="telTop" href="tel:024484550">02-448-4550</a></div>
+  </header>
+
+  <section class="hero">
+    <h1>회원 쇼핑몰</h1>
+    <p>필요한 품목을 담아 주문 요청을 보내면 지회에서 단가와 납기를 확인해 연락드립니다.</p>
+    <div class="how"><span><b class="cd">1</b>품목 담기</span><span><b class="cd">2</b>주문 요청</span><span><b class="cd">3</b>지회 연락</span></div>
+  </section>
+
+  <main id="cats"><div class="sec"><div class="state">품목을 불러오는 중입니다…</div></div></main>
+
+  <footer class="foot">
+    <b class="cd">CARPOS SONGPA</b>
+    <span>서울특별시자동차전문정비사업조합 송파구지회</span>
+    <span id="telFoot">문의 02-448-4550</span>
+    <a href="https://songpa-brief.pro/">← 오늘의 모닝 브리핑</a>
+  </footer>
+</div>
+
+<div class="cart" id="cart"><button type="button" id="openSheet"><span id="cartN">0개 품목</span>주문 요청 →</button></div>
+
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="hd">
+      <div><span>주문 요청</span><b id="sheetTitle">담은 품목</b></div>
+      <button class="x" type="button" id="closeSheet" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#0A0A0B" stroke-width="2"/></svg></button>
+    </div>
+    <ul class="picked" id="picked"></ul>
+    <form id="form" novalidate>
+      <label>상호<input name="shop" autocomplete="organization" maxlength="60" placeholder="예: 송파모터스"></label>
+      <label>연락처<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
+      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="차종·규격·희망 수령일 등"></textarea></label>
+      <div class="err" id="err"></div>
+      <button class="go" type="submit" id="go">주문 요청 보내기</button>
+      <div class="note">결제는 지회와 통화 후 진행됩니다. 남겨주신 연락처는 주문 확인 용도로만 씁니다.</div>
+    </form>
+    <div class="done">
+      <b>주문 요청이 접수됐습니다</b>
+      <p>지회에서 확인 후 연락드리겠습니다.</p>
+      <button type="button" id="doneBtn">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL = "https://palomftvlsdibzejedov.supabase.co";
+const SB_KEY = "sb_publishable__4CPefprBJN75B11TKW7CA_WXYBMf9-";
+const H = {apikey: SB_KEY, Authorization: "Bearer " + SB_KEY};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cart = new Map();   // product id -> {name, cat, qty}
+let products = [];
+
+async function api(path) {
+  const r = await fetch(SB_URL + "/rest/v1/" + path, {headers: H});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function load() {
+  try {
+    const [cats, prods, set] = await Promise.all([
+      api("product_categories?select=id,name&order=sort"),
+      api("products?select=id,category_id,name,spec,note,price_text&order=sort"),
+      api("site_settings?select=tel"),
+    ]);
+    products = prods;
+    const tel = set[0]?.tel;
+    if (tel) {
+      $("#telTop").textContent = tel; $("#telTop").href = "tel:" + tel.replace(/\D/g, "");
+      $("#telFoot").textContent = "문의 " + tel;
+    }
+    $("#cats").innerHTML = cats.map((c, i) => {
+      const items = prods.filter(p => p.category_id === c.id);
+      if (!items.length) return "";
+      return `<section class="sec"><div class="sh"><span class="no cd">${String(i + 1).padStart(2, "0")}</span>
+        <div><span class="cd">${items.length} ITEMS</span><h2>${esc(c.name)}</h2></div></div>
+        <div class="list">${items.map(p => {
+          const sub = [p.spec, p.price_text, p.note].filter(Boolean).join(" · ");
+          return `<div class="row" data-id="${p.id}"><div class="nm"><b>${esc(p.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>
+            <button class="add" type="button">담기 +</button>
+            <div class="step"><button type="button" data-d="-1" aria-label="빼기">−</button><output class="cd">1</output><button type="button" data-d="1" aria-label="더하기">+</button></div></div>`;
+        }).join("")}</div></section>`;
+    }).join("");
+  } catch (e) {
+    $("#cats").innerHTML = `<div class="sec"><div class="state">품목을 불러오지 못했습니다. 잠시 후 다시 열어보시거나 지회로 전화 주세요.</div></div>`;
+  }
+}
+
+$("#cats").addEventListener("click", e => {
+  const row = e.target.closest(".row"); if (!row) return;
+  const id = row.dataset.id, p = products.find(x => x.id === id); if (!p) return;
+  let q = cart.get(id)?.qty || 0;
+  if (e.target.closest(".add")) q = 1;
+  else if (e.target.dataset.d) q = Math.min(999, Math.max(0, q + Number(e.target.dataset.d)));
+  else return;
+  if (q) cart.set(id, {name: p.name, qty: q}); else cart.delete(id);
+  row.classList.toggle("on", q > 0);
+  row.querySelector("output").textContent = q;
+  $("#cartN").textContent = cart.size + "개 품목";
+  $("#cart").classList.toggle("show", cart.size > 0);
+});
+
+function openSheet() {
+  $("#picked").innerHTML = [...cart.values()].map(v => `<li>${esc(v.name)}<b>${v.qty}개</b></li>`).join("");
+  $("#sheet").classList.remove("ok"); $("#err").style.display = "none";
+  $("#ov").classList.add("show"); $("#ov").setAttribute("aria-hidden", "false");
+}
+function closeSheet() { $("#ov").classList.remove("show"); $("#ov").setAttribute("aria-hidden", "true"); }
+$("#openSheet").onclick = openSheet;
+$("#closeSheet").onclick = closeSheet;
+$("#ov").addEventListener("click", e => { if (e.target.id === "ov") closeSheet(); });
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, err = $("#err");
+  const shop = f.shop.value.trim(), tel = f.tel.value.trim(), memo = f.memo.value.trim();
+  const fail = m => { err.textContent = m; err.style.display = "block"; };
+  if (!shop) return fail("상호를 입력해 주세요.");
+  if (!/^[0-9+\-() ]{8,20}$/.test(tel)) return fail("연락처를 숫자로 입력해 주세요.");
+  if (!cart.size) return fail("담은 품목이 없습니다.");
+  $("#go").disabled = true;
+  try {
+    const items = [...cart.entries()].map(([id, v]) => ({product_id: id, name: v.name, qty: v.qty}));
+    const r = await fetch(SB_URL + "/rest/v1/order_requests", {
+      method: "POST",
+      headers: {...H, "Content-Type": "application/json", Prefer: "return=minimal"},
+      body: JSON.stringify({shop_name: shop, tel, memo: memo || null, items}),
+    });
+    if (!r.ok) throw new Error(r.status);
+    $("#sheet").classList.add("ok");
+    cart.clear(); document.querySelectorAll(".row.on").forEach(r => r.classList.remove("on"));
+    $("#cart").classList.remove("show"); f.reset();
+  } catch (_) {
+    fail("전송에 실패했습니다. 잠시 후 다시 시도하거나 지회로 전화 주세요.");
+  } finally { $("#go").disabled = false; }
+});
+$("#form").addEventListener("input", () => { $("#err").style.display = "none"; });
+$("#doneBtn").onclick = closeSheet;
+load();
+</script>
+</body>
+</html>

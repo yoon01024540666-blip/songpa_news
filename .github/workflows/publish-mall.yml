@@ -1,0 +1,35 @@
+name: 쇼핑몰 배포
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["web/mall/**", ".github/workflows/publish-mall.yml"]
+
+concurrency:
+  group: publish-mall
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cloudflare Pages 배포 (쇼핑몰)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PROJECT: ${{ vars.CF_MALL_PROJECT || 'songpa-mall' }}
+        run: |
+          set -o pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::Cloudflare 시크릿이 비어 있습니다"; exit 1; fi
+          W="npx --yes wrangler@4"
+          $W pages project list > projects.txt 2>&1 || { cat projects.txt; echo "::error::Cloudflare 인증 실패"; exit 1; }
+          if ! grep -qw -- "$CF_PROJECT" projects.txt; then
+            $W pages project create "$CF_PROJECT" --production-branch=main
+          fi
+          $W pages deploy web/mall --project-name="$CF_PROJECT" --branch=main --commit-dirty=true 2>&1 | tee deploy.txt
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.txt | tail -1)
+          echo "::notice::쇼핑몰 배포 완료 → ${URL:-https://$CF_PROJECT.pages.dev}"
