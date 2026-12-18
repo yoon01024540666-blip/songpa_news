@@ -594,6 +594,33 @@ def build_oil(today: dt.date) -> dict | None:
         return None
 
 
+# ─────────────────────────── 4-1. 코스피·코스닥 (전 거래일 종가) ───────────────────────────
+def _num(v) -> float:
+    return float(str(v).replace(",", ""))
+
+
+def build_market() -> dict | None:
+    """코스피·코스닥 전 거래일 종가와 전날 대비 방향. 네이버 증권 → 실패 시 야후 파이낸스."""
+    out = {}
+    for key, naver, yahoo in (("kospi", "KOSPI", "%5EKS11"), ("kosdaq", "KOSDAQ", "%5EKQ11")):
+        try:
+            d = get(f"https://m.stock.naver.com/api/index/{naver}/basic").json()
+            val, chg = _num(d["closePrice"]), _num(d["compareToPreviousClosePrice"])
+        except Exception as e:  # noqa: BLE001
+            log.warning("%s 네이버 실패: %s → 야후", naver, e)
+            try:
+                m = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{yahoo}?range=5d&interval=1d",
+                        ).json()["chart"]["result"][0]
+                closes = [c for c in m["indicators"]["quote"][0]["close"] if c is not None]
+                val, chg = closes[-1], closes[-1] - closes[-2]
+            except Exception as e2:  # noqa: BLE001
+                log.warning("%s 야후도 실패: %s", naver, e2)
+                continue
+        out[key] = {"value": f"{val:,.2f}", "chg": f"{abs(chg):,.2f}",
+                    "dir": "up" if chg > 0 else "down" if chg < 0 else "flat"}
+    return out or None
+
+
 # ─────────────────────────── 5. 날씨 (기상청 단기예보) ───────────────────────────
 KMA = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
 SKY = {"1": "맑음", "3": "구름많음", "4": "흐림"}
@@ -726,14 +753,15 @@ def build_notices(today: dt.date) -> list[dict]:
 INTRO = "서울특별시자동차전문정비사업조합 송파구지회가 매일 아침 전하는 정비업 브리핑"
 
 
-def today_line(recalls, auto_news, oil, weather) -> str:
+def today_line(recalls, auto_news, market, weather) -> str:
     parts = []
     if recalls:
         parts.append(f"리콜·무상수리 {len(recalls)}건")
     if auto_news:
         parts.append(f"정비뉴스 {len(auto_news)}건")
-    if oil:
-        parts.append(f"휘발유 {oil['gasoline']}원")
+    if market and market.get("kospi"):
+        k = market["kospi"]
+        parts.append(f"코스피 {k['value']}{ {'up': '▲', 'down': '▼'}.get(k['dir'], '') }")
     if weather:
         parts.append(f"{weather['sky']} {weather['tmax']}/{weather['tmin']}°")
     return " · ".join(parts)
@@ -846,12 +874,12 @@ def main() -> int:
         news = build_news(now, args.news, use_llm)
     auto_news = build_auto_news(now, args.auto_news)
     recalls = build_recalls(today, args.recalls)
-    oil = build_oil(today)
+    market = build_market()
     weather = build_weather(now)
     groupbuys = build_groupbuys(today)
     notices = build_notices(today)
 
-    line = today_line(recalls, auto_news, oil, weather)
+    line = today_line(recalls, auto_news, market, weather)
     tip = cfg("OG_DESCRIPTION") or (f"{INTRO}. 오늘 {line}" if line else INTRO)
     logo = ROOT / "assets" / "logo_white.png"
     apply_url = cfg("GROUPBUY_APPLY_URL")  # 1차: 비어 있음 → 신청은 화면 흐름만(더미)
@@ -866,7 +894,7 @@ def main() -> int:
         "og_description": tip, "og_url": cfg("OG_URL"),
         "og_image": cfg("OG_IMAGE") or ((cfg("OG_URL").rstrip("/") + f"/og.png?d={today:%Y%m%d}") if cfg("OG_URL") else ""),
         "logo_src": data_uri(logo),
-        "news": news, "auto_news": auto_news, "recalls": recalls, "oil": oil, "weather": weather,
+        "news": news, "auto_news": auto_news, "recalls": recalls, "market": market, "weather": weather,
         "groupbuys": groupbuys, "notices": notices,
         "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "unit", "live", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
         "apply_url_json": json.dumps(apply_url or None),
@@ -889,13 +917,13 @@ def main() -> int:
         "news_source": "hansung" if news and "hansung" in (news[0].get("url") or "") else ("rss" if news else "none"),
         "counts": {"auto_news": len(auto_news), "news": len(news), "recalls": len(recalls),
                    "notices": len(notices), "groupbuys": len(groupbuys)},
-        "oil": bool(oil), "weather": bool(weather),
+        "market": bool(market), "weather": bool(weather),
         "runner": os.environ.get("RUNNER_NAME") or "local",
         "warnings": warn.items[-30:],
     }
     (out.parent / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
-    log.info("완료 → %s (자동차뉴스 %d · 뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 유가 %s · 날씨 %s)", out, len(auto_news), len(news), len(recalls),
-             len(notices), len(groupbuys), "O" if oil else "X", "O" if weather else "X")
+    log.info("완료 → %s (자동차뉴스 %d · 뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 증시 %s · 날씨 %s)", out, len(auto_news), len(news), len(recalls),
+             len(notices), len(groupbuys), "O" if market else "X", "O" if weather else "X")
     return 0
 
 
