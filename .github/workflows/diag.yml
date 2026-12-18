@@ -1,0 +1,28 @@
+name: 점검 (임시)
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/diag.yml"]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cloudflare Pages 상태 읽기
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p diag; out=diag/cloudflare.txt; : > $out
+          api(){ curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/$1"; }
+          for p in songpa-brief songpa-mall songpa-admin; do
+            echo "=== $p" >> $out
+            api "pages/projects/$p" | jq '{ok:.success, errors:.errors, name:.result.name, production_branch:.result.production_branch, source:.result.source, domains:.result.domains, canonical:{id:.result.canonical_deployment.id, env:.result.canonical_deployment.environment, branch:.result.canonical_deployment.deployment_trigger.metadata.branch, url:.result.canonical_deployment.url, status:.result.canonical_deployment.latest_stage}, latest:{env:.result.latest_deployment.environment, branch:.result.latest_deployment.deployment_trigger.metadata.branch, stage:.result.latest_deployment.latest_stage}}' >> $out
+            api "pages/projects/$p/domains" | jq '[.result[]? | {name, status, verification:.verification_data, validation:.validation_data, zone_tag}]' >> $out
+          done
+          echo "=== workers" >> $out
+          api "workers/scripts" | jq '{ok:.success, errors:.errors, names:[.result[]?.id]}' >> $out
+          git config user.name "diag-bot"; git config user.email "diag@users.noreply.github.com"
+          git add diag && git commit -m "점검 결과 (임시)" && git push
