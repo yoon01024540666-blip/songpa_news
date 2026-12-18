@@ -52,3 +52,12 @@ Secrets 4개 등록
 
 ## 2차 예정
 Supabase(공지·공구·신청 저장, 관리자 로그인) · 신청 메일 알림(Resend) · Cloudflare Pages 배포 · 쇼핑몰 재구축
+
+## 주소
+| 사이트 | 주소 | 예비 |
+|---|---|---|
+| 모닝 브리핑 | https://songpa-brief.pro | songpa-brief.pages.dev |
+| 쇼핑몰 | https://mall.songpa-brief.pro | songpa-mall.pages.dev |
+| 관리자 | https://admin.songpa-brief.pro | songpa-admin.pages.dev |
+
+배포는 GitHub Actions가 완성본을 올리는 방식. Cloudflare 쪽 GitHub 자동 빌드는 꺼둘 것 (켜면 저장소 전체를 올려 사이트를 덮어씀).

@@ -388,7 +388,7 @@ async function vPrd() {
   C = c.data; P = p.data;
   const tops = C.filter(x => !x.parent_id);
   $("#main").innerHTML = `<div class="pg">
-    <div class="h"><h2>쇼핑몰 상품</h2><span>${P.length}개 품목 · <a href="https://songpa-mall.pages.dev" target="_blank" rel="noopener">쇼핑몰 보기 ↗</a></span></div>
+    <div class="h"><h2>쇼핑몰 상품</h2><span>${P.length}개 품목 · <a href="https://mall.songpa-brief.pro" target="_blank" rel="noopener">쇼핑몰 보기 ↗</a></span></div>
     ${tops.map(t => {
       const mids = C.filter(x => x.parent_id === t.id);
       const n = P.filter(x => mids.some(m => m.id === x.category_id)).length;
@@ -627,8 +627,8 @@ async function vSet() {
       <button class="btn gh" type="button" id="chPw">비밀번호 바꾸기</button>
       <button class="btn gh" type="button" id="out">로그아웃</button></div>
     <div class="sec"><h3>바로가기</h3>
-      <a href="https://songpa-mall.pages.dev" target="_blank" rel="noopener">쇼핑몰 ↗</a>
-      <a href="https://songpa-brief.pages.dev" target="_blank" rel="noopener">모닝 브리핑 ↗</a></div>
+      <a href="https://mall.songpa-brief.pro" target="_blank" rel="noopener">쇼핑몰 ↗</a>
+      <a href="https://songpa-brief.pro" target="_blank" rel="noopener">모닝 브리핑 ↗</a></div>
   </div></div>`;
   $("#saveSet").onclick = async () => {
     const mails = $("#mails").value.split(/[\n,]/).map(x => x.trim().toLowerCase()).filter(Boolean);

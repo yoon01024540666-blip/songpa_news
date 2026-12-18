@@ -871,7 +871,7 @@ def main() -> int:
         "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "unit", "live", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
         "apply_url_json": json.dumps(apply_url or None),
         "sb_json": json.dumps({"url": SB_URL, "key": SB_KEY}),
-        "mall_url": cfg("MALL_URL", "https://05-carpos-mall-production.up.railway.app/"),
+        "mall_url": cfg("MALL_URL", "https://mall.songpa-brief.pro/"),
         "homepage_url": cfg("HOMEPAGE_URL", "https://aiview.insightworks.io/shop-homepage"),
         "extra_head": Path(args.extra_head).read_text(encoding="utf-8") if args.extra_head else "",
     }
