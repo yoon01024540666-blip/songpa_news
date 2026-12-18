@@ -1,0 +1,38 @@
+=== songpa-brief
+{"patch_ok":true,"errors":[],"cfg":{"deployments_enabled":false,"production_deployments_enabled":false,"preview_deployment_setting":"none"}}
+=== songpa-mall
+{"patch_ok":true,"errors":[],"cfg":{"deployments_enabled":false,"production_deployments_enabled":false,"preview_deployment_setting":"none"}}
+=== songpa-admin
+{"patch_ok":true,"errors":[],"cfg":{"deployments_enabled":false,"production_deployments_enabled":false,"preview_deployment_setting":"none"}}
+--- songpa-brief 최근 배포
+{"id":"fcd29e4b-d888-4517-85fb-73996f79fcac","trigger":"github:push","created_on":"2026-12-18T06:27:53.010118Z","stage":"deploy","status":"success"}
+{"id":"637c73e1-3fe5-4aad-941b-0a9de54b6a44","trigger":"ad_hoc","created_on":"2026-12-18T06:21:43.476828Z","stage":"deploy","status":"success"}
+{"id":"4d105498-ba72-4901-b696-f9919e629b0f","trigger":"github:push","created_on":"2026-12-18T06:20:52.308724Z","stage":"deploy","status":"success"}
+{"id":"224fe560-e86a-4cbb-979b-156f80403454","trigger":"github:push","created_on":"2026-12-18T06:20:42.144652Z","stage":"deploy","status":"success"}
+{"id":"046a79eb-dd5c-4bff-97e6-ae609d8c8056","trigger":"ad_hoc","created_on":"2026-12-18T06:03:45.089967Z","stage":"deploy","status":"success"}
+{"id":"362533db-bde3-42fc-b2b5-8acaff3c98de","trigger":"ad_hoc","created_on":"2026-12-18T00:57:51.22554Z","stage":"deploy","status":"success"}
+{"id":"de80f7e2-6a33-4117-8320-379d2bdb81a4","trigger":"ad_hoc","created_on":"2026-12-17T23:38:42.742568Z","stage":"deploy","status":"success"}
+{"id":"6c63c5f7-bedc-4632-b54f-dadee799a98c","trigger":"ad_hoc","created_on":"2026-12-17T22:39:10.248611Z","stage":"deploy","status":"success"}
+rollback → 637c73e1-3fe5-4aad-941b-0a9de54b6a44
+{"ok":true,"errors":[]}
+--- songpa-mall 최근 배포
+{"id":"ecb3e2b7-76c2-45ee-bf87-a4193c6fe6d2","trigger":"github:push","created_on":"2026-12-18T06:27:53.010118Z","stage":"deploy","status":"success"}
+{"id":"28fec32b-bc90-4a76-a3ec-4de74371972a","trigger":"github:push","created_on":"2026-12-18T06:20:52.308724Z","stage":"deploy","status":"success"}
+{"id":"d66b1884-ccf7-4b50-af4d-b43a5531b1bc","trigger":"github:push","created_on":"2026-12-18T06:20:42.144652Z","stage":"deploy","status":"success"}
+{"id":"31dc5ca6-cd7b-4679-a1a5-29c50c3b472d","trigger":"ad_hoc","created_on":"2026-12-18T06:04:06.404842Z","stage":"deploy","status":"success"}
+{"id":"45ece3fe-ef33-4665-9e6b-3fa494839c6b","trigger":"ad_hoc","created_on":"2026-12-17T10:44:41.152714Z","stage":"deploy","status":"success"}
+{"id":"57c53bf3-9e31-482b-ad1c-28c7827d2f33","trigger":"ad_hoc","created_on":"2026-12-17T10:41:46.90084Z","stage":"deploy","status":"success"}
+{"id":"36e4f186-ab23-46b6-af8b-a559b0086efd","trigger":"ad_hoc","created_on":"2026-12-17T10:39:41.575902Z","stage":"deploy","status":"success"}
+{"id":"3d65beff-0515-4d18-a4ca-c0f7f42b92c1","trigger":"ad_hoc","created_on":"2026-12-17T10:31:09.37849Z","stage":"deploy","status":"success"}
+rollback → 31dc5ca6-cd7b-4679-a1a5-29c50c3b472d
+{"ok":true,"errors":[]}
+--- songpa-admin 최근 배포
+{"id":"ac91eb96-e1e0-4431-9ff5-b0ab0b970cee","trigger":"github:push","created_on":"2026-12-18T06:27:53.010118Z","stage":"deploy","status":"success"}
+{"id":"f5cf792e-68c2-4666-91a2-1ce29938c8d5","trigger":"github:push","created_on":"2026-12-18T06:20:52.308724Z","stage":"deploy","status":"success"}
+{"id":"6a2dfd12-8cf5-4b2c-8a40-af4004103b8b","trigger":"github:push","created_on":"2026-12-18T06:20:42.144652Z","stage":"deploy","status":"success"}
+{"id":"d34fba83-7ec2-46b3-8062-60cb75b168e1","trigger":"ad_hoc","created_on":"2026-12-18T06:02:53.703897Z","stage":"deploy","status":"success"}
+{"id":"2640d517-7713-4ed6-b81f-09dde8563e0e","trigger":"ad_hoc","created_on":"2026-12-17T11:26:52.644173Z","stage":"deploy","status":"success"}
+{"id":"927a8279-a81f-4702-9acc-00d246a2cb34","trigger":"ad_hoc","created_on":"2026-12-17T11:16:22.865256Z","stage":"deploy","status":"success"}
+{"id":"9395cb43-0dcb-4ead-9ed1-d96084558d36","trigger":"ad_hoc","created_on":"2026-12-17T10:57:49.954541Z","stage":"deploy","status":"success"}
+rollback → d34fba83-7ec2-46b3-8062-60cb75b168e1
+{"ok":true,"errors":[]}
