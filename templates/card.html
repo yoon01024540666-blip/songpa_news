@@ -106,6 +106,7 @@ details[open] .chev{transform:rotate(180deg)}
 .light .it .tt b{color:var(--l-ink);font-weight:700}
 .light .it .body p{color:var(--l-body);line-height:1.65}
 .light .kv dd{color:#2C2C30}
+.light .more{margin-top:14px;min-height:44px;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:14px;font-weight:700;color:var(--l-blue);text-decoration:none}
 .light .empty{border-color:var(--l-line);color:var(--l-body)}
 
 /* 뉴스 */
@@ -242,6 +243,7 @@ details[open] .chev{transform:rotate(180deg)}
     <p class="empty">등록된 공지가 없습니다.</p>
   {% endfor %}
   </div>
+  <a class="more" href="/notices/">지난 공지까지 전체 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </section>
 
 <section class="sec" aria-labelledby="h-news">

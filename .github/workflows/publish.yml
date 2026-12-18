@@ -9,7 +9,7 @@ on:
   workflow_dispatch: {}       # Actions 탭에서 수동 실행
   push:                       # 코드·템플릿·데이터를 고치면 바로 재발행
     branches: [main]
-    paths: ["generate.py", "templates/**", "data/**", "assets/**", ".github/workflows/**"]
+    paths: ["generate.py", "templates/**", "data/**", "assets/**", "web/notices/**", ".github/workflows/publish.yml"]
 
 concurrency:
   group: publish
@@ -46,6 +46,10 @@ jobs:
           set -e
           if [ $rc -eq 3 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           exit $rc
+
+      - name: 공지 모아보기 페이지 넣기
+        if: steps.gen.outputs.skip != '1'
+        run: mkdir -p site/notices && cp web/notices/* site/notices/
 
       - name: Cloudflare Pages 배포
         if: steps.gen.outputs.skip != '1'
