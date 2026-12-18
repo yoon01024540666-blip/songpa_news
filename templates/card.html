@@ -72,6 +72,7 @@ details[open] .chev{transform:rotate(180deg)}
 .bar{display:block;height:4px;background:var(--line)}
 .bar i{display:block;height:100%}
 .gbi .r3{font-size:12px;line-height:1.2;color:var(--sub)}
+.gb[hidden],.dots[hidden]{display:none}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:-2px}
 .dots i{width:6px;height:6px;border-radius:50%;background:#3A3A3F}
 .dots i.on{background:#fff}
@@ -189,9 +190,8 @@ details[open] .chev{transform:rotate(180deg)}
   </div>
 </section>
 
-{% if groupbuys %}
-<section class="gb" aria-label="공동구매 진행 현황">
-  <div class="gb-h"><span class="t"><span class="cd">GROUP BUY</span><b>공동구매 진행 현황</b></span><span class="n cd">진행 {{ groupbuys|length }}건</span></div>
+<section class="gb" id="gbSec" aria-label="공동구매 진행 현황"{% if not groupbuys %} hidden{% endif %}>
+  <div class="gb-h"><span class="t"><span class="cd">GROUP BUY</span><b>공동구매 진행 현황</b></span><span class="n cd" id="gbN">진행 {{ groupbuys|length }}건</span></div>
   <div class="hs" id="gbList">
   {% for g in groupbuys %}
     <button type="button" class="gbi" data-gb="{{ loop.index0 }}" data-id="{{ g.id }}">
@@ -201,12 +201,29 @@ details[open] .chev{transform:rotate(180deg)}
     </button>
   {% endfor %}
   </div>
-  {% if groupbuys|length > 1 %}<div class="dots" id="gbDots" aria-hidden="true">{% for g in groupbuys %}<i{% if loop.first %} class="on"{% endif %}></i>{% endfor %}</div>{% endif %}
+  <div class="dots" id="gbDots" aria-hidden="true"{% if groupbuys|length < 2 %} hidden{% endif %}>{% for g in groupbuys %}<i{% if loop.first %} class="on"{% endif %}></i>{% endfor %}</div>
 </section>
-{% endif %}
+
+<section class="light" aria-labelledby="h-notice">
+  <div class="sh"><span class="no cd">01</span><div><span class="cd">NOTICE</span><h2 id="h-notice">송파구지회 공지사항</h2></div></div>
+  <div class="list" id="ntList">
+  {% for n in notices %}
+    <details class="it"{% if loop.first %} open{% endif %}>
+      <summary><span class="lb">{{ n.cat }}</span><span class="tt"><b>{{ n.title }}</b><span class="cd">{{ n.when }}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="body">
+        {% if n.body %}<p>{{ n.body }}</p>{% endif %}
+        {% if n.rows %}<dl class="kv">{% for k, v in n.rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endif %}
+      </div>
+    </details>
+  {% else %}
+    <p class="empty">등록된 공지가 없습니다.</p>
+  {% endfor %}
+  </div>
+  <a class="more" href="/notices/">지난 공지까지 전체 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</section>
 
 <section class="sec" aria-labelledby="h-recall">
-  <div class="sh"><span class="no cd">01</span><div><span class="cd">RECALL</span><h2 id="h-recall">리콜 · 무상수리</h2></div></div>
+  <div class="sh"><span class="no cd">02</span><div><span class="cd">RECALL</span><h2 id="h-recall">리콜 · 무상수리</h2></div></div>
   <div class="list">
   {% for r in recalls %}
     <details class="it"{% if loop.first %} open{% endif %}>
@@ -226,24 +243,6 @@ details[open] .chev{transform:rotate(180deg)}
     <p class="empty">최근 새로 시작된 리콜·무상수리가 없습니다.</p>
   {% endfor %}
   </div>
-</section>
-
-<section class="light" aria-labelledby="h-notice">
-  <div class="sh"><span class="no cd">02</span><div><span class="cd">NOTICE</span><h2 id="h-notice">송파구지회 공지사항</h2></div></div>
-  <div class="list">
-  {% for n in notices %}
-    <details class="it"{% if loop.first %} open{% endif %}>
-      <summary><span class="lb">{{ n.cat }}</span><span class="tt"><b>{{ n.title }}</b><span class="cd">{{ n.when }}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <div class="body">
-        {% if n.body %}<p>{{ n.body }}</p>{% endif %}
-        {% if n.rows %}<dl class="kv">{% for k, v in n.rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endif %}
-      </div>
-    </details>
-  {% else %}
-    <p class="empty">등록된 공지가 없습니다.</p>
-  {% endfor %}
-  </div>
-  <a class="more" href="/notices/">지난 공지까지 전체 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </section>
 
 <section class="sec" aria-labelledby="h-news">
@@ -313,24 +312,50 @@ details[open] .chev{transform:rotate(180deg)}
   var APPLY_URL = {{ apply_url_json|safe }}, SB = {{ sb_json|safe }};
   var H = { apikey: SB.key, Authorization: 'Bearer ' + SB.key };
   function tone(p, light){ return p >= 75 ? (light ? '#C2410C' : '#FF7A1A') : p >= 40 ? (light ? '#0083A8' : '#22B8E0') : '#8E8E93'; }
-  function setCount(g, cur){
-    g.cur = cur; g.pct = Math.min(100, Math.round(cur / Math.max(1, g.goal) * 100)); g.lcolor = tone(g.pct, true);
-    var b = document.querySelector('.gbi[data-id="' + g.id + '"]'); if (!b) return;
-    var c = tone(g.pct, false), pc = b.querySelector('.pc'), bar = b.querySelector('.bar i');
-    pc.textContent = g.pct + '%'; pc.style.color = c; bar.style.width = g.pct + '%'; bar.style.background = c;
-    b.querySelector('.cnt').textContent = cur + '/' + g.goal + g.unit;
+  // 아침에 만든 페이지라도 열 때마다 관리자에서 바꾼 공동구매·공지를 최신으로
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function won(n){ return n == null ? '' : Number(n).toLocaleString('ko-KR') + '원'; }
+  var WD = ['일','월','화','수','목','금','토'];
+  var TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  var list = document.getElementById('gbList'), dots = document.getElementById('gbDots');
+  function drawGB(rows){
+    GB = rows.map(function(g){
+      var cur = (g.cur_count || 0) + (g.cur_offset || 0), pct = Math.min(100, Math.round(cur / Math.max(1, g.goal) * 100));
+      var e = new Date(g.ends_on + 'T00:00:00'), dd = Math.round((Date.parse(g.ends_on) - Date.parse(TODAY)) / 864e5);
+      var disc = g.regular_price && g.sale_price && g.regular_price > g.sale_price;
+      return { id: g.id, name: g.name, cur: cur, goal: g.goal, unit: g.unit || '개', live: true, pct: pct, lcolor: tone(pct, true), color: tone(pct, false),
+        until: (e.getMonth() + 1) + '.' + e.getDate() + '(' + WD[e.getDay()] + ')', dday: dd ? 'D-' + dd : 'D-DAY',
+        price: disc ? won(g.regular_price) : '', sale: g.sale_price ? won(g.sale_price) : '가격 문의' };
+    });
+    document.getElementById('gbSec').hidden = !GB.length;
+    document.getElementById('gbN').textContent = '진행 ' + GB.length + '건';
+    list.innerHTML = GB.map(function(g, i){
+      return '<button type="button" class="gbi" data-gb="' + i + '" data-id="' + esc(g.id) + '">' +
+        '<span class="r1"><span class="nm">' + esc(g.name) + '</span><span class="pc cd" style="color:' + g.color + '">' + g.pct + '%</span></span>' +
+        '<span class="bar"><i style="width:' + g.pct + '%;background:' + g.color + '"></i></span>' +
+        '<span class="r3">' + g.dday + ' · <span class="cnt">' + g.cur + '/' + g.goal + esc(g.unit) + '</span> · ~' + g.until + ' 마감</span></button>';
+    }).join('');
+    dots.hidden = GB.length < 2;
+    dots.innerHTML = GB.map(function(_, i){ return i ? '<i></i>' : '<i class="on"></i>'; }).join('');
+    list.scrollLeft = 0;
   }
-  // 아침에 만든 페이지라도 열 때마다 신청 현황을 최신으로
-  var liveIds = GB.filter(function(g){ return g.live; }).map(function(g){ return g.id; });
+  var CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  function drawNT(rows){
+    var nt = rows.filter(function(n){ return !n.hide_after || n.hide_after >= TODAY; });
+    document.getElementById('ntList').innerHTML = nt.length ? nt.map(function(n, i){
+      var kv = (n.rows || []).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+      return '<details class="it"' + (i ? '' : ' open') + '><summary><span class="lb">' + esc(n.category) + '</span><span class="tt"><b>' + esc(n.title) + '</b><span class="cd">' + esc(n.when_text || '') + '</span></span>' + CHEV + '</summary>' +
+        '<div class="body">' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + (kv ? '<dl class="kv">' + kv + '</dl>' : '') + '</div></details>';
+    }).join('') : '<p class="empty">등록된 공지가 없습니다.</p>';
+  }
+  function get(path){ return fetch(SB.url + '/rest/v1/' + path, { headers: H }).then(function(r){ if (!r.ok) throw r.status; return r.json(); }); }
   function refresh(){
-    if (!liveIds.length) return;
-    fetch(SB.url + '/rest/v1/groupbuys?select=id,cur_count,cur_offset&id=in.(' + liveIds.join(',') + ')', { headers: H })
-      .then(function(r){ return r.ok ? r.json() : []; })
-      .then(function(rows){ rows.forEach(function(x){ GB.forEach(function(g){ if (g.id === x.id) setCount(g, (x.cur_count || 0) + (x.cur_offset || 0)); }); }); })
-      .catch(function(){});
+    get('groupbuys?select=id,name,regular_price,sale_price,unit,goal,ends_on,cur_count,cur_offset&published=eq.true&ends_on=gte.' + TODAY + '&order=ends_on')
+      .then(drawGB).catch(function(){});
+    get('notices?select=category,title,when_text,body,rows,hide_after&published=eq.true&order=sort&order=created_at.desc')
+      .then(drawNT).catch(function(){});
   }
   refresh();
-  var list = document.getElementById('gbList'), dots = document.getElementById('gbDots');
   if (list && dots) list.addEventListener('scroll', function(){
     var i = Math.round(list.scrollLeft / Math.max(1, list.clientWidth));
     [].forEach.call(dots.children, function(d, k){ d.className = k === i ? 'on' : ''; });
@@ -347,7 +372,7 @@ details[open] .chev{transform:rotate(180deg)}
     setTimeout(function(){ $('f-shop').focus({preventScroll:true}); }, 50);
   }
   function close(){ ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
-  [].forEach.call(document.querySelectorAll('.gbi'), function(b){ b.addEventListener('click', function(){ open(+b.dataset.gb); }); });
+  list.addEventListener('click', function(e){ var b = e.target.closest('.gbi'); if (b) open(+b.dataset.gb); });
   $('sh-close').onclick = close; $('done-close').onclick = close;
   ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
