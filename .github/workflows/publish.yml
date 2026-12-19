@@ -3,9 +3,9 @@ name: 모닝 브리핑 발행
 on:
   schedule:
     # GitHub 예약은 UTC 기준. 한국시간 월~금 07:10 · 08:10 · 09:10 세 번 시도
-    - cron: "10 22 * * 0-4"   # KST 07:10 (월~금)
-    - cron: "10 23 * * 0-4"   # KST 08:10
-    - cron: "10 0 * * 1-5"    # KST 09:10 (마지막 시도: 한성 미발행이면 RSS로 발행)
+    - cron: "10 22 * * *"   # KST 07:10 (매일)
+    - cron: "10 23 * * *"   # KST 08:10
+    - cron: "10 0 * * *"    # KST 09:10 (마지막 시도: 한성 미발행이면 RSS로 발행)
   workflow_dispatch: {}       # Actions 탭에서 수동 실행
   push:                       # 코드·템플릿·데이터를 고치면 바로 재발행
     branches: [main]

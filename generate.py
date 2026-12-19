@@ -814,8 +814,8 @@ def data_uri(path: Path) -> str:
 
 
 def next_issue_no(d: dt.date) -> str:
-    """이번 달 발행 요일(PUBLISH_DAYS, 기본 월~금) 중 몇 번째인지로 호수 계산 → '2612-07'"""
-    days = {int(x) for x in cfg("PUBLISH_DAYS", "0,1,2,3,4").split(",") if x.strip()}
+    """이번 달 발행 요일(PUBLISH_DAYS, 기본 매일) 중 몇 번째인지로 호수 계산 → '2612-07'"""
+    days = {int(x) for x in cfg("PUBLISH_DAYS", "0,1,2,3,4,5,6").split(",") if x.strip()}
     n = sum(1 for k in range(1, d.day + 1) if dt.date(d.year, d.month, k).weekday() in days)
     return f"{d:%y%m}-{max(n, 1):02d}"
 
