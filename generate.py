@@ -342,11 +342,11 @@ def ago(t: dt.datetime, now: dt.datetime) -> str:
     return "방금" if h < 1 else (f"{h}시간 전" if h < 24 else f"{h // 24}일 전")
 
 
-def build_auto_news(now: dt.datetime, k: int = 3, hours: int = 48) -> list[dict]:
+def build_auto_news(now: dt.datetime, k: int = 3, hours: int = 24) -> list[dict]:
     raw = []
     for q in AUTO_QUERIES:
         try:
-            soup = BeautifulSoup(get(GN + quote(q + " when:2d")).content, "xml")
+            soup = BeautifulSoup(get(GN + quote(q + " when:1d")).content, "xml")
         except Exception as e:
             log.warning("구글뉴스 실패 (%s): %s", q[:12], e)
             continue
@@ -713,13 +713,14 @@ def _won(n) -> str:
 
 
 def build_groupbuys(today: dt.date) -> list[dict]:
-    rows = sb_get("groupbuys?select=id,name,regular_price,sale_price,unit,goal,ends_on,cur_count,cur_offset"
+    rows = sb_get("groupbuys?select=id,name,regular_price,sale_price,unit,goal,ends_on,cur_count,cur_offset,images,image_url"
                   f"&published=eq.true&ends_on=gte.{today:%Y-%m-%d}&order=ends_on")
     if rows is None:
         src = [{**g, "unit": "개", "live": False} for g in load_json("groupbuys.json", [])]
     else:
         src = [{"id": g["id"], "name": g["name"], "until": g["ends_on"], "cur": (g["cur_count"] or 0) + (g["cur_offset"] or 0),
                 "goal": g["goal"], "unit": g.get("unit") or "개", "live": True,
+                "img": (g.get("images") or [None])[0] or g.get("image_url"),
                 "price": _won(g["regular_price"]) if g["regular_price"] and g["sale_price"] and g["regular_price"] > g["sale_price"] else "",
                 "sale": _won(g["sale_price"]) or "가격 문의"} for g in rows]
     out = []
@@ -898,7 +899,7 @@ def main() -> int:
         "logo_src": data_uri(logo),
         "news": news, "auto_news": auto_news, "recalls": recalls, "market": market, "weather": weather,
         "groupbuys": groupbuys, "notices": notices,
-        "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "name", "until", "dday", "cur", "goal", "unit", "live", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
+        "groupbuys_json": json.dumps([{k: g.get(k) for k in ("id", "img", "name", "until", "dday", "cur", "goal", "unit", "live", "pct", "lcolor", "price", "sale")} for g in groupbuys], ensure_ascii=False).replace("</", "<\\/"),
         "apply_url_json": json.dumps(apply_url or None),
         "sb_json": json.dumps({"url": SB_URL, "key": SB_KEY}),
         "mall_url": cfg("MALL_URL", "https://mall.songpa-brief.pro/"),

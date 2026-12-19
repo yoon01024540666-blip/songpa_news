@@ -60,25 +60,23 @@ details[open] .chev{transform:rotate(180deg)}
 .date .wd span{font-size:15px;font-weight:500;letter-spacing:.06em;line-height:1;color:var(--sub)}
 @media (max-width:380px){.hero{padding-left:20px;padding-right:20px;gap:10px}.date .dd{font-size:78px}.date .wd b{font-size:19px}.date .wd span{font-size:13px}}
 
-/* 공동구매 현황 — 파란 박스로 강조 */
-.gb{margin:0;padding:18px 24px 14px;background:var(--blue);color:#0A0A0B;display:flex;flex-direction:column;gap:10px}
-.gb-h{display:flex;justify-content:space-between;align-items:baseline}
-.gb-h .t{display:flex;align-items:baseline;gap:8px}
-.gb-h .t span{font-size:12px;font-weight:700;letter-spacing:.18em;color:rgba(10,10,11,.6)}
-.gb-h .t b{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#0A0A0B}
-.gb-h .n{font-size:14px;font-weight:700;letter-spacing:.04em;color:#0A0A0B}
+/* 공동구매 — 쇼핑몰과 같은 주황 띠 */
+.gb{margin:0;padding:0;background:#FF7A1A;color:#0A0A0B}
 .hs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .hs::-webkit-scrollbar{display:none}
-.gbi{flex:none;width:100%;padding:0;text-align:left;color:inherit;cursor:pointer;background:transparent;border:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:6px}
-.gbi .nm{font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:#0A0A0B;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.gbi .pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.gbi .pr b{font-size:24px;font-weight:700;line-height:1;color:#0A0A0B}
-.gbi .pr s{font-size:13px;color:rgba(10,10,11,.55)}
-.gbi .r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;font-weight:700;color:rgba(10,10,11,.75)}
-.gbi .pc{flex:none;font-size:16px;font-weight:700;line-height:1;color:#0A0A0B!important}
-.gb .bar{display:block;height:4px;background:rgba(10,10,11,.18)}
-.gb .bar i{display:block;height:100%;background:#0A0A0B!important}
-.gbi .go{margin-top:2px;min-height:38px;display:flex;align-items:center;justify-content:center;gap:6px;background:#0A0A0B;color:#fff;font-size:14px;font-weight:800}
+.gbi{flex:none;width:100%;display:grid;grid-template-columns:150px minmax(0,1fr);border:0;padding:0;background:transparent;color:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;scroll-snap-stop:always}
+.gbi .im{position:relative;background:#141416;min-height:172px;overflow:hidden}
+.gbi .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gbi .im b{position:absolute;left:12px;bottom:10px;font-size:64px;font-weight:800;line-height:.8;color:#FF7A1A}
+.gbi .in{padding:12px 14px;display:flex;flex-direction:column;min-width:0}
+.gbi .k{font-size:12px;font-weight:800;letter-spacing:.14em}
+.gbi .nm{margin-top:4px;font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gbi .p{margin-top:auto;padding-top:8px;font-size:28px;font-weight:800;line-height:1}
+.gbi .p s{display:block;margin-bottom:2px;font-family:'Pretendard Variable',sans-serif;font-size:12px;font-weight:500;color:#6B2E05}
+.gb .bar{display:block;margin-top:8px;height:4px;background:rgba(10,10,11,.2)}
+.gb .bar i{display:block;height:100%;background:#0A0A0B}
+.gbi .m{margin-top:5px;display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700}
+.gb .dots{padding:0 0 10px;margin:0}
 .bar{display:block;height:4px;background:var(--line)}
 .bar i{display:block;height:100%}
 .gb[hidden],.dots[hidden]{display:none}
@@ -167,13 +165,11 @@ details[open] .chev{transform:rotate(180deg)}
 .sec .sub+.feat{border-top:1px solid var(--line)}
 
 /* 쇼핑몰 */
-.mall{margin-top:48px;background:var(--blue);padding:28px 24px;display:flex;flex-direction:column;gap:8px}
-.mall>span{font-size:13px;font-weight:700;letter-spacing:.18em;color:#04313F}
+.mall{margin-top:48px;background:#FF7A1A;padding:28px 24px;display:flex;flex-direction:column;gap:8px}
+.mall>span{font-size:13px;font-weight:700;letter-spacing:.18em;color:rgba(10,10,11,.6)}
 .mall b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#050607}
-.mall p{margin:0;font-size:14px;font-weight:500;color:#06262F}
+.mall p{margin:0;font-size:14px;font-weight:500;color:#3A1802}
 .mall a{margin-top:12px;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;background:var(--bg);color:#fff;font-size:16px;font-weight:700}
-.sub-link{margin:0 24px;padding:18px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:#E5E5EA}
-.sub-link i{font-style:normal;color:var(--blue)}
 .foot{padding:28px 24px 40px;display:flex;flex-direction:column;gap:6px}
 .foot span{font-size:12px;color:var(--sub)}
 .foot .src{margin-top:10px;font-size:11px;color:#5E5E64}
@@ -231,16 +227,15 @@ details[open] .chev{transform:rotate(180deg)}
   </div>
 </section>
 
-<section class="gb" id="gbSec" aria-label="공동구매 진행 현황"{% if not groupbuys %} hidden{% endif %}>
-  <div class="gb-h"><span class="t"><span class="cd">GROUP BUY</span><b>공동구매 진행 현황</b></span><span class="n cd" id="gbN">진행 {{ groupbuys|length }}건</span></div>
+<section class="gb" id="gbSec" aria-label="공동구매"{% if not groupbuys %} hidden{% endif %}>
   <div class="hs" id="gbList">
   {% for g in groupbuys %}
     <button type="button" class="gbi" data-gb="{{ loop.index0 }}" data-id="{{ g.id }}">
-      <span class="nm">{{ g.name }}</span>
-      <span class="pr"><b class="cd">{{ g.sale }}</b>{% if g.price %}<s>{{ g.price }}</s>{% endif %}</span>
-      <span class="bar"><i style="width:{{ g.pct }}%"></i></span>
-      <span class="r1"><span>{{ g.dday }} · <span class="cnt">{{ g.cur }}/{{ g.goal }}{{ g.unit }}</span> 신청 · ~{{ g.until }} 마감</span><span class="pc cd">{{ g.pct }}%</span></span>
-      <span class="go">공동구매 신청하기 →</span>
+      <span class="im">{% if g.img %}<img src="{{ g.img }}" alt=""{% if not loop.first %} loading="lazy"{% endif %}>{% else %}<b class="cd">{{ '%02d' % loop.index }}</b>{% endif %}</span>
+      <span class="in"><span class="k cd">GROUP BUY · {{ g.dday }}</span><span class="nm">{{ g.name }}</span>
+        <span class="p cd">{% if g.price %}<s>{{ g.price }}</s>{% endif %}{{ g.sale }}</span>
+        <span class="bar"><i style="width:{{ g.pct }}%"></i></span>
+        <span class="m"><span><span class="cnt">{{ g.cur }}/{{ g.goal }}{{ g.unit }}</span> · {{ g.pct }}%</span><span class="cd">{% if groupbuys|length > 1 %}{{ loop.index }}/{{ groupbuys|length }} ›{% else %}신청 ›{% endif %}</span></span></span>
     </button>
   {% endfor %}
   </div>
@@ -329,12 +324,11 @@ details[open] .chev{transform:rotate(180deg)}
   <p>부품·정비용품 60종 · 전화 한 통으로 주문</p>
   <a href="{{ mall_url }}" target="_blank" rel="noopener"><span>쇼핑몰 바로가기</span><span aria-hidden="true">→</span></a>
 </section>
-<a class="sub-link" href="{{ homepage_url }}" target="_blank" rel="noopener"><span>정비소 홈페이지 제작 안내</span><i aria-hidden="true">→</i></a>
 
 <footer class="foot">
   <span>{{ org_full }}</span>
   <b class="cd">TEL {{ tel }}</b>
-  <span class="src">유가 정보: 오피넷(한국석유공사) · 날씨: 기상청 · 리콜: 자동차리콜센터</span>
+  <span class="src">증시: 네이버 증권 · 날씨: 기상청 · 리콜: 자동차리콜센터</span>
 </footer>
 </main>
 
@@ -377,19 +371,18 @@ details[open] .chev{transform:rotate(180deg)}
       var cur = (g.cur_count || 0) + (g.cur_offset || 0), pct = Math.min(100, Math.round(cur / Math.max(1, g.goal) * 100));
       var e = new Date(g.ends_on + 'T00:00:00'), dd = Math.round((Date.parse(g.ends_on) - Date.parse(TODAY)) / 864e5);
       var disc = g.regular_price && g.sale_price && g.regular_price > g.sale_price;
-      return { id: g.id, name: g.name, cur: cur, goal: g.goal, unit: g.unit || '개', live: true, pct: pct, lcolor: tone(pct, true), color: tone(pct, false),
+      return { id: g.id, img: (g.images && g.images[0]) || g.image_url || '', name: g.name, cur: cur, goal: g.goal, unit: g.unit || '개', live: true, pct: pct, lcolor: tone(pct, true), color: tone(pct, false),
         until: (e.getMonth() + 1) + '.' + e.getDate() + '(' + WD[e.getDay()] + ')', dday: dd ? 'D-' + dd : 'D-DAY',
         price: disc ? won(g.regular_price) : '', sale: g.sale_price ? won(g.sale_price) : '가격 문의' };
     });
     document.getElementById('gbSec').hidden = !GB.length;
-    document.getElementById('gbN').textContent = '진행 ' + GB.length + '건';
     list.innerHTML = GB.map(function(g, i){
-      return '<button type="button" class="gbi" data-gb="' + i + '" data-id="' + esc(g.id) + '">' +
-        '<span class="nm">' + esc(g.name) + '</span>' +
-        '<span class="pr"><b class="cd">' + esc(g.sale) + '</b>' + (g.price ? '<s>' + esc(g.price) + '</s>' : '') + '</span>' +
+      var im = g.img ? '<img src="' + esc(g.img) + '" alt=""' + (i ? ' loading="lazy"' : '') + '>' : '<b class="cd">' + (i < 9 ? '0' : '') + (i + 1) + '</b>';
+      return '<button type="button" class="gbi" data-gb="' + i + '" data-id="' + esc(g.id) + '"><span class="im">' + im + '</span>' +
+        '<span class="in"><span class="k cd">GROUP BUY · ' + g.dday + '</span><span class="nm">' + esc(g.name) + '</span>' +
+        '<span class="p cd">' + (g.price ? '<s>' + esc(g.price) + '</s>' : '') + esc(g.sale) + '</span>' +
         '<span class="bar"><i style="width:' + g.pct + '%"></i></span>' +
-        '<span class="r1"><span>' + g.dday + ' · <span class="cnt">' + g.cur + '/' + g.goal + esc(g.unit) + '</span> 신청 · ~' + g.until + ' 마감</span><span class="pc cd">' + g.pct + '%</span></span>' +
-        '<span class="go">공동구매 신청하기 →</span></button>';
+        '<span class="m"><span><span class="cnt">' + g.cur + '/' + g.goal + esc(g.unit) + '</span> · ' + g.pct + '%</span><span class="cd">' + (GB.length > 1 ? (i + 1) + '/' + GB.length + ' ›' : '신청 ›') + '</span></span></span></button>';
     }).join('');
     dots.hidden = GB.length < 2;
     dots.innerHTML = GB.map(function(_, i){ return i ? '<i></i>' : '<i class="on"></i>'; }).join('');
@@ -406,7 +399,7 @@ details[open] .chev{transform:rotate(180deg)}
   }
   function get(path){ return fetch(SB.url + '/rest/v1/' + path, { headers: H }).then(function(r){ if (!r.ok) throw r.status; return r.json(); }); }
   function refresh(){
-    get('groupbuys?select=id,name,regular_price,sale_price,unit,goal,ends_on,cur_count,cur_offset&published=eq.true&ends_on=gte.' + TODAY + '&order=ends_on')
+    get('groupbuys?select=id,name,regular_price,sale_price,unit,goal,ends_on,cur_count,cur_offset,images,image_url&published=eq.true&ends_on=gte.' + TODAY + '&order=ends_on')
       .then(drawGB).catch(function(){});
     get('notices?select=category,title,when_text,body,rows,hide_after&published=eq.true&order=sort&order=created_at.desc')
       .then(drawNT).catch(function(){});
