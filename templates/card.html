@@ -117,23 +117,23 @@ details[open] .chev{transform:rotate(180deg)}
 .light .it .tt b{color:var(--l-ink);font-weight:700}
 .light .it .body p{color:var(--l-body);line-height:1.65}
 .light .kv dd{color:#2C2C30}
-.gal{margin-top:18px;border-top:1px solid var(--l-line);border-bottom:1px solid var(--l-line)}
-.gal[hidden]{display:none}
-.gal summary{list-style:none;min-height:60px;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gal summary::-webkit-details-marker{display:none}
-.gal .gt{display:flex;flex-direction:column;gap:2px}
-.gal .gt span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
-.gal .gt b{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--l-ink)}
-.gal .gn{margin-left:auto;font-size:16px;font-weight:600;color:var(--l-blue)}
-.gal .chev{transition:transform .25s}
-.gal[open] .chev{transform:rotate(180deg)}
-.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:2px 0 14px}
-.gi{position:relative;aspect-ratio:1;border:0;padding:0;background:#D5E2E8 center/cover no-repeat;cursor:pointer;overflow:hidden}
-.gi video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.galx{padding:30px 0 6px}
+.galx[hidden]{display:none}
+.galh{padding:0 24px 12px;display:flex;align-items:baseline;gap:8px}
+.galh span{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--dim)}
+.galh b{font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.galh .gn{margin-left:auto;font-size:15px;letter-spacing:.04em;color:var(--sub)}
+.gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gs::-webkit-scrollbar{display:none}
+.gi{flex:none;width:100%;aspect-ratio:4/3;position:relative;border:0;padding:0;background:#141416;scroll-snap-align:start;scroll-snap-stop:always;cursor:pointer;overflow:hidden}
+.gi img,.gi video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .gi .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.gi .pl i{width:34px;height:34px;border-radius:50%;background:rgba(10,10,11,.6);display:flex;align-items:center;justify-content:center}
-.galmore{width:100%;min-height:44px;margin-bottom:12px;border:1px solid var(--l-line);background:transparent;font-size:14px;font-weight:700;color:var(--l-blue);cursor:pointer}
-.galmore[hidden]{display:none}
+.gi .pl i{width:54px;height:54px;border-radius:50%;background:rgba(10,10,11,.6);display:flex;align-items:center;justify-content:center}
+.gcap{min-height:20px;padding:10px 24px 0;font-size:14px;line-height:1.5;color:#C7C7CC}
+.gcap:empty{display:none}
+.gd{display:flex;justify-content:center;gap:6px;padding:12px 0 0}
+.gd i{width:6px;height:6px;border-radius:50%;background:#3A3A3F}
+.gd i.on{background:#fff}
 /* 갤러리 크게 보기 */
 .lbx{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
 .lbx.show{visibility:visible;opacity:1;transition:opacity .2s}
@@ -263,11 +263,13 @@ details[open] .chev{transform:rotate(180deg)}
   {% endfor %}
   </div>
   <a class="more" href="/notices/">지난 공지까지 전체 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-  <details class="gal" id="gal" hidden>
-    <summary><span class="gt"><span class="cd">GALLERY</span><b>사진 · 영상</b></span><span class="gn cd" id="galN"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="gg" id="galGrid"></div>
-    <button type="button" class="galmore" id="galMore" hidden></button>
-  </details>
+</section>
+
+<section class="galx" id="gal" aria-label="사진·영상" hidden>
+  <div class="galh"><span class="cd">GALLERY</span><b>사진 · 영상</b><span class="gn cd" id="galN"></span></div>
+  <div class="gs" id="galGrid"></div>
+  <div class="gcap" id="galCap"></div>
+  <div class="gd" id="galDots" aria-hidden="true"></div>
 </section>
 
 <section class="sec" aria-labelledby="h-recall">
@@ -410,30 +412,32 @@ details[open] .chev{transform:rotate(180deg)}
       .then(drawNT).catch(function(){});
   }
   /* ---------- 갤러리 ---------- */
-  var GAL = [], galShown = 0, PAGE = 9;
-  var PLAY = '<span class="pl"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i></span>';
-  function ytId(u){ var m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : ''; }
+  var GAL = [], galI = 0;
+  var PLAY = '<span class="pl"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i></span>';
+  function ytId(u){ var m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
   function thumbOf(g){ return g.thumb_url || (g.kind === 'image' ? g.url : g.kind === 'youtube' ? 'https://img.youtube.com/vi/' + ytId(g.url) + '/hqdefault.jpg' : ''); }
   function tile(g, i){
-    var th = thumbOf(g), bg = th ? ' style="background-image:url(\'' + esc(th) + '\')"' : '';
-    var inner = (!th && g.kind === 'video') ? '<video src="' + esc(g.url) + '#t=0.1" preload="metadata" muted playsinline></video>' : '';
-    return '<button type="button" class="gi" data-i="' + i + '" aria-label="' + esc(g.caption || (g.kind === 'image' ? '사진' : '영상')) + ' 크게 보기"' + bg + '>' + inner + (g.kind !== 'image' ? PLAY : '') + '</button>';
+    var th = thumbOf(g), media = th ? '<img src="' + esc(th) + '" alt="' + esc(g.caption || (g.kind === 'image' ? '사진' : '영상')) + '"' + (i ? ' loading="lazy"' : '') + '>'
+      : '<video src="' + esc(g.url) + '#t=0.1" preload="metadata" muted playsinline></video>';
+    return '<button type="button" class="gi" data-i="' + i + '" aria-label="' + (i + 1) + '번째 ' + (g.kind === 'image' ? '사진' : '영상') + ' 크게 보기">' + media + (g.kind !== 'image' ? PLAY : '') + '</button>';
+  }
+  var gg = document.getElementById('galGrid');
+  function galAt(i){
+    galI = i; var g = GAL[i]; if (!g) return;
+    document.getElementById('galN').textContent = (i + 1) + ' / ' + GAL.length;
+    document.getElementById('galCap').textContent = g.caption || '';
+    [].forEach.call(document.getElementById('galDots').children, function(d, k){ d.className = k === i ? 'on' : ''; });
   }
   function drawGal(rows){
-    GAL = rows; var box = document.getElementById('gal');
-    box.hidden = !GAL.length; document.getElementById('galN').textContent = GAL.length;
-    galShown = 0; document.getElementById('galGrid').innerHTML = '';
-    if (box.open) moreGal();
+    GAL = rows; document.getElementById('gal').hidden = !GAL.length;
+    gg.innerHTML = GAL.map(tile).join('');
+    document.getElementById('galDots').innerHTML = GAL.length > 1 ? GAL.map(function(){ return '<i></i>'; }).join('') : '';
+    gg.scrollLeft = 0; galAt(0);
   }
-  function moreGal(){
-    var g = document.getElementById('galGrid'), next = GAL.slice(galShown, galShown + PAGE);
-    g.insertAdjacentHTML('beforeend', next.map(function(x, k){ return tile(x, galShown + k); }).join(''));
-    galShown += next.length;
-    var mb = document.getElementById('galMore'); mb.hidden = galShown >= GAL.length;
-    mb.textContent = '더 보기 (' + (GAL.length - galShown) + ')';
-  }
-  document.getElementById('gal').addEventListener('toggle', function(){ if (this.open && !galShown && GAL.length) moreGal(); });
-  document.getElementById('galMore').onclick = moreGal;
+  gg.addEventListener('scroll', function(){
+    var i = Math.round(gg.scrollLeft / Math.max(1, gg.clientWidth));
+    if (i !== galI) galAt(i);
+  }, {passive:true});
   var lb = document.getElementById('lb'), lbS = document.getElementById('lbS'), lbI = -1;
   function slide(g){
     var c = '<figcaption>' + esc(g.caption || '') + '</figcaption>';
