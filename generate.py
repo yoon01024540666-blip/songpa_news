@@ -404,6 +404,9 @@ def month_window(d: dt.date) -> tuple[str, str]:
     return start.isoformat(), end.isoformat()
 
 
+RECALL_FAILED = False  # 리콜센터 접속 자체가 실패했는지 (진짜 '새 리콜 없음'과 구분)
+
+
 def scrape_car_list(path: str, today: dt.date, extra: str = "", pages: int = 4) -> list[dict]:
     """목록은 날짜 내림차순 + 미래 시정개시일이 앞에 오므로 몇 페이지 읽는다.
     무상수리 목록은 </li> 가 없는 HTML 이라 lxml 파서로 읽어야 항목이 분리된다."""
@@ -416,6 +419,9 @@ def scrape_car_list(path: str, today: dt.date, extra: str = "", pages: int = 4) 
             soup = BeautifulSoup(get(url).text, "lxml")
         except Exception as e:
             log.warning("리콜센터 %s p%d 실패: %s", path, page, e)
+            if page == 1:
+                global RECALL_FAILED
+                RECALL_FAILED = True
             break
         time.sleep(0.5)
         found = 0
@@ -652,7 +658,7 @@ def build_weather(now: dt.datetime) -> dict | None:
         except Exception as e:
             log.warning("날씨 요청 실패(%s): %s", url.split(":")[0], e)
     if not items:
-        return None
+        return build_weather_backup(now)
     today = now.strftime("%Y%m%d")
     by: dict[str, dict[str, str]] = {}
     for it in items:
@@ -675,6 +681,36 @@ def build_weather(now: dt.datetime) -> dict | None:
         skys = [v.get("SKY", "1") for v in day.values()]
         sky = SKY.get(max(set(skys), key=skys.count), "")
     return {"sky": sky, "tmax": round(tmax), "tmin": round(tmin), "rain": pop}
+
+
+def build_weather_backup(now: dt.datetime) -> dict | None:
+    """기상청 접속이 안 될 때 예비: Open-Meteo (송파구 좌표, 키 없음)"""
+    try:
+        d = get("https://api.open-meteo.com/v1/forecast", params={
+            "latitude": cfg("WX_LAT", "37.5145"), "longitude": cfg("WX_LON", "127.1059"),
+            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+            "timezone": "Asia/Seoul", "forecast_days": 1}).json()["daily"]
+        c = int(d["weather_code"][0])
+        sky = ("맑음" if c == 0 else "구름많음" if c in (1, 2) else "흐림" if c in (3, 45, 48)
+               else "눈" if c in (71, 73, 75, 77, 85, 86) else "비")
+        log.warning("기상청 대신 예비 날씨(Open-Meteo) 사용")
+        return {"sky": sky, "tmax": round(d["temperature_2m_max"][0]), "tmin": round(d["temperature_2m_min"][0]),
+                "rain": int(d["precipitation_probability_max"][0] or 0)}
+    except Exception as e:  # noqa: BLE001
+        log.warning("예비 날씨도 실패: %s", e)
+        return None
+
+
+def load_last(today: dt.date) -> dict:
+    """직전에 발행된 페이지의 data/last.json (리콜·날씨 예비용)"""
+    base = (cfg("OG_URL") or "").rstrip("/")
+    if not base:
+        return {}
+    try:
+        j = requests.get(f"{base}/data/last.json?t={int(time.time())}", timeout=10).json()
+        return j if isinstance(j, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 # ─────────────────────────── 6. 공지·공동구매 (1차: data/*.json 더미) ───────────────────────────
@@ -834,7 +870,8 @@ class _Collect(logging.Handler):
         self.items = []
 
     def emit(self, record):
-        self.items.append(record.getMessage()[:300])
+        msg = re.sub(r"(serviceKey|certkey|code|key)=[^&\s'\"]+", r"\1=***", record.getMessage())
+        self.items.append(msg[:300])
 
 
 def main() -> int:
@@ -877,8 +914,15 @@ def main() -> int:
         news = build_news(now, args.news, use_llm)
     auto_news = build_auto_news(now, args.auto_news)
     recalls = build_recalls(today, args.recalls)
+    last = load_last(today)
+    if not recalls and RECALL_FAILED and last.get("recalls"):
+        recalls = last["recalls"]
+        log.warning("리콜센터 접속 실패 → 직전 발행(%s)의 리콜 목록 사용", last.get("date"))
     market = build_market()
     weather = build_weather(now)
+    if not weather and last.get("weather") and last.get("weather_date") == today.isoformat():
+        weather = last["weather"]
+        log.warning("날씨 접속 실패 → 오늘 앞서 발행한 날씨 사용")
     groupbuys = build_groupbuys(today)
     notices = build_notices(today)
 
@@ -924,6 +968,10 @@ def main() -> int:
         "runner": os.environ.get("RUNNER_NAME") or "local",
         "warnings": warn.items[-30:],
     }
+    (out.parent / "data").mkdir(exist_ok=True)
+    (out.parent / "data" / "last.json").write_text(json.dumps({
+        "date": today.isoformat(), "recalls": recalls,
+        "weather": weather, "weather_date": today.isoformat() if weather else None}, ensure_ascii=False, default=str), encoding="utf-8")
     (out.parent / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     log.info("완료 → %s (자동차뉴스 %d · 뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 증시 %s · 날씨 %s)", out, len(auto_news), len(news), len(recalls),
              len(notices), len(groupbuys), "O" if market else "X", "O" if weather else "X")
