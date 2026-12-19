@@ -37,10 +37,12 @@ details[open] .chev{transform:rotate(180deg)}
 
 /* 헤더 */
 .top{padding:22px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
-.top img{width:88px;height:auto;display:block}
+.brand{display:flex;flex-direction:column;gap:3px;line-height:1}
+.brand b{font-size:30px;font-weight:700;letter-spacing:.04em;color:#fff}
+.brand span{font-size:14px;font-weight:600;letter-spacing:.24em;color:var(--blue)}
 .top .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
 .top .meta span{font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--sub)}
-.top .meta span+span{letter-spacing:.12em;color:#5E5E64}
+.top .meta span{letter-spacing:.12em}
 .hero{padding:30px 24px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .living{flex:none;width:156px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
 .lv{display:flex;gap:5px;align-items:flex-start}
@@ -209,8 +211,8 @@ details[open] .chev{transform:rotate(180deg)}
 <main class="wrap">
 
 <header class="top">
-  <img src="{{ logo_src }}" alt="카포스 서울특별시자동차전문정비사업조합 송파구지회">
-  <div class="meta cd"><span>TODAY BRIEF</span><span>NO. {{ issue_no }}</span></div>
+  <div class="brand cd" aria-label="송파 데일리 브리프"><b>SONGPA</b><span>DAILY BRIEF</span></div>
+  <div class="meta cd"><span>NO. {{ issue_no }}</span></div>
 </header>
 
 <section class="hero" aria-label="오늘 날짜와 증시·날씨">
@@ -318,9 +320,9 @@ details[open] .chev{transform:rotate(180deg)}
   {% endif %}
 </section>
 
-<section class="mall" aria-label="카포스 송파 쇼핑몰">
+<section class="mall" aria-label="송파 파츠몰">
   <span class="cd">MEMBERS ONLY</span>
-  <b>카포스 송파 쇼핑몰</b>
+  <b>송파 파츠몰</b>
   <p>부품·정비용품 60종 · 전화 한 통으로 주문</p>
   <a href="{{ mall_url }}" target="_blank" rel="noopener"><span>쇼핑몰 바로가기</span><span aria-hidden="true">→</span></a>
 </section>

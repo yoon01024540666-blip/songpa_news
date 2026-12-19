@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CARPOS 송파구지회 데일리 카드뉴스 생성기
+송파 데일리 브리프 카드뉴스 생성기
 
 구조 (원본과 동일한 3분할):
   1) 수집   — 뉴스(한성사업본부 브리핑, 미발행 시 RSS), 자동차리콜센터 리콜/무상수리, 오피넷 유가, 기상청 날씨
@@ -817,16 +817,14 @@ def make_og_image(path: Path, today: dt.date, line: str) -> None:
     pt_sb = lambda s: ImageFont.truetype(str(F / "Pretendard-SemiBold.otf"), s)
     bc_sb = lambda s: ImageFont.truetype(str(F / "BarlowCondensed-SemiBold.ttf"), s)
     bc_b = lambda s: ImageFont.truetype(str(F / "BarlowCondensed-Bold.ttf"), s)
-    # 로고
-    logo = Image.open(ROOT / "assets" / "logo_white.png").convert("RGBA")
-    lw = 200
-    logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
-    im.paste(logo, (72, 64), logo)
-    # 오른쪽 위 라벨
+    # 워드마크 (로고 대신)
+    d.text((72, 64), "SONGPA", font=bc_b(72), fill="#FFFFFF", anchor="lt")
+    d.text((76, 146), " ".join("DAILY BRIEF"), font=bc_sb(32), fill="#22B8E0", anchor="lt")
+    # 오른쪽 위 호수
     f = bc_sb(30)
-    for i, (txt, col) in enumerate([("TODAY BRIEF", "#8E8E93"), (f"NO. {next_issue_no(today)}", "#5E5E64")]):
-        w = d.textlength(" ".join(txt), font=f)
-        d.text((W - 72 - w, 72 + i * 40), " ".join(txt), font=f, fill=col)
+    txt = f"NO. {next_issue_no(today)}"
+    w = d.textlength(" ".join(txt), font=f)
+    d.text((W - 72 - w, 72), " ".join(txt), font=f, fill="#8E8E93")
     # 날짜
     big = bc_sb(250)
     mmdd = f"{today:%m.%d}"
@@ -901,7 +899,7 @@ def main() -> int:
     use_llm = not args.no_llm and bool(cfg("ANTHROPIC_API_KEY"))
 
     weekday = WEEKDAY_KO[today.weekday()]
-    org = cfg("ORG_NAME", "CARPOS 송파구지회")
+    org = cfg("ORG_NAME", "송파구지회")
 
     news = []
     if cfg("NEWS_SOURCE", "hansung") == "hansung":
@@ -936,8 +934,8 @@ def main() -> int:
         "issue_no": next_issue_no(today),
         "d": {"mmdd": f"{today:%m.%d}", "year": today.year, "wd_ko": weekday,
               "wd_en": today.strftime("%a").upper(), "full_ko": f"{today.year}년 {today.month}월 {today.day}일 {weekday}요일"},
-        "og_site_name": cfg("OG_SITE_NAME", "카포스 송파구지회"),
-        "og_title": f"카포스 송파 모닝 브리핑 · {today.month}월 {today.day}일({weekday})",
+        "og_site_name": cfg("OG_SITE_NAME", "SONGPA DAILY BRIEF"),
+        "og_title": f"송파 모닝 브리핑 · {today.month}월 {today.day}일({weekday})",
         "og_description": tip, "og_url": cfg("OG_URL"),
         "og_image": cfg("OG_IMAGE") or ((cfg("OG_URL").rstrip("/") + f"/og.png?d={today:%Y%m%d}") if cfg("OG_URL") else ""),
         "logo_src": data_uri(logo),
