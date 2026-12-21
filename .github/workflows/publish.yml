@@ -3,9 +3,9 @@ name: 모닝 브리핑 발행
 on:
   schedule:
     # GitHub 예약은 UTC 기준. 한국시간 월~금 07:10 · 08:10 · 09:10 세 번 시도
-    - cron: "10 22 * * *"   # KST 07:10 (매일)
-    - cron: "10 23 * * *"   # KST 08:10
-    - cron: "10 0 * * *"    # KST 09:10 (마지막 시도: 한성 미발행이면 RSS로 발행)
+    - cron: "40 21 * * *"   # KST 06:40 (매일 첫 발행: 한성 없으면 RSS로 먼저 발행)
+    - cron: "10 23 * * *"   # KST 08:10 (한성 오늘자 나오면 교체)
+    - cron: "10 0 * * *"    # KST 09:10 (다시 확인)
   workflow_dispatch: {}       # Actions 탭에서 수동 실행
   push:                       # 코드·템플릿·데이터를 고치면 바로 재발행
     branches: [main]
@@ -38,8 +38,7 @@ jobs:
         run: |
           H=$(TZ=Asia/Seoul date +%H)
           ARGS="--out site/index.html"
-          # 9시 전 예약 실행은 한성 브리핑 오늘자가 있을 때만 발행 (없으면 다음 시도로 넘김)
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" -lt 9 ]; then ARGS="$ARGS --require-hansung"; fi
+          # 예약 실행이 늦게 돌아도 날짜가 밀리지 않게 매번 발행 (한성 없으면 RSS, 나오면 다음 실행에서 교체)
           set +e
           python generate.py $ARGS
           rc=$?
