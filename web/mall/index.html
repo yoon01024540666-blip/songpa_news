@@ -178,6 +178,29 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 .done b{font-size:18px;font-weight:800}.done p{margin:0;font-size:14px;color:var(--l-body)}
 .done button{margin-top:6px;width:100%;min-height:48px;border:1px solid #0A0A0B;background:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .sheet.ok form,.sheet.ok .picked{display:none}.sheet.ok .done{display:flex}
+/* 차량 정보 */
+.veh{display:flex;flex-direction:column;gap:10px}
+.sheet.gb .veh{display:none}
+.vh-t{font-size:13px;font-weight:700;color:var(--l-body)}
+.vh-t small{margin-left:6px;font-weight:600;color:var(--dim)}
+.vb{display:flex;flex-direction:column;gap:6px}
+.vb-h{display:flex;justify-content:space-between;align-items:center;min-height:24px}
+.vb-h b{font-size:13px;font-weight:800;color:#006E8C}
+.vb-h button{border:0;background:transparent;padding:4px 0;font-size:13px;font-weight:700;color:var(--dim);cursor:pointer}
+.vb-r{display:flex;gap:8px}
+.vb-r input{flex:1;min-width:0;text-transform:uppercase}
+.vb-r input::placeholder{text-transform:none}
+.vph{flex:none;width:72px;min-height:48px;border:1px solid #C7C7CC;display:flex !important;flex-direction:row !important;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;color:#0A0A0B;cursor:pointer}
+.vph.on{border-color:#006E8C;color:#006E8C}
+.vb-p{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--l-body)}
+.vb-p img{width:56px;height:42px;object-fit:cover;display:block}
+.vb-p button{border:0;background:transparent;font-size:13px;font-weight:700;color:var(--dim);cursor:pointer;padding:6px 0}
+.vadd{align-self:flex-start;min-height:40px;border:0;background:transparent;padding:0;font-size:14px;font-weight:800;color:#006E8C;cursor:pointer}
+.picked li.ln{flex-direction:column;gap:6px}
+.ln-c{display:flex;align-items:center;gap:10px}
+.ln-c select{min-height:36px;padding:0 8px;border:1px solid #C7C7CC;border-radius:0;background:#fff;font-size:14px;font-weight:700;font-family:inherit;color:#006E8C}
+.ln-c b{margin-left:auto}
+.ln-c button{border:0;background:transparent;padding:6px 0;font-size:13px;font-weight:700;color:var(--dim);cursor:pointer}
 </style>
 </head>
 <body>
@@ -226,9 +249,14 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
     </div>
     <ul class="picked" id="picked"></ul>
     <form id="form" novalidate>
+      <div class="veh" id="veh">
+        <div class="vh-t">차량 정보<small>선택 · 모르면 차종이나 등록증 사진</small></div>
+        <div id="vList"></div>
+        <button type="button" class="vadd" id="vAdd">+ 차량 추가</button>
+      </div>
       <label>상호<input name="shop" autocomplete="organization" maxlength="60" placeholder="예: 송파모터스"></label>
       <label>연락처<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
-      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="차종·연식·규격·희망 수령일 등"></textarea></label>
+      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="규격·희망 수령일 등"></textarea></label>
       <div class="err" id="err"></div>
       <button class="go" type="submit" id="go">주문 요청 보내기</button>
       <div class="note">결제는 지회와 통화 후 진행됩니다. 남겨주신 연락처는 주문 확인 용도로만 씁니다.</div>
@@ -440,8 +468,88 @@ function openOrder() {
   mode = "order"; $("#sheet").classList.remove("gb");
   $("#sheetKind").textContent = "주문 요청"; $("#sheetTitle").textContent = "담은 품목";
   $("#go").textContent = "주문 요청 보내기"; $("#doneT").textContent = "주문 요청이 접수됐습니다";
-  $("#picked").innerHTML = [...cart.values()].map(v => `<li>${esc(v.name)}<b>${v.qty}개</b></li>`).join("");
+  lines = [...cart.entries()].map(([id, v]) => ({id, name: v.name, qty: v.qty, v: 0}));
+  if (!vehs.length) vehs = [newVeh()];
+  drawVehs(); drawLines();
   showSheet();
+}
+
+/* ---------- 차량 정보 ---------- */
+let vehs = [], lines = [];
+const newVeh = () => ({text: "", file: null, url: null});
+const CAM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function drawVehs() {
+  $("#vList").innerHTML = vehs.map((v, i) => `<div class="vb" data-i="${i}">
+    ${vehs.length > 1 ? `<div class="vb-h"><b>차량 ${i + 1}</b><button type="button" data-vdel="${i}">삭제</button></div>` : ""}
+    <div class="vb-r"><input class="vin" data-i="${i}" value="${esc(v.text)}" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="차대번호 또는 차량번호" aria-label="차량 ${i + 1} 차대번호 또는 차량번호"><label class="vph${v.file ? " on" : ""}">${CAM}사진<input type="file" accept="image/*" data-i="${i}" hidden></label></div>
+    ${v.url ? `<div class="vb-p"><img src="${v.url}" alt=""><span>등록증·차대번호 사진</span><button type="button" data-vph="${i}">빼기</button></div>` : ""}
+  </div>`).join("");
+  $("#vAdd").textContent = vehs.length > 1 ? "+ 차량 추가" : "+ 차량 추가 (여러 대일 때)";
+}
+function drawLines() {
+  const multi = vehs.length > 1;
+  $("#picked").innerHTML = lines.map((l, i) => multi
+    ? `<li class="ln"><span>${esc(l.name)}</span><div class="ln-c"><select data-l="${i}" aria-label="${esc(l.name)} 차량">${vehs.map((_, k) => `<option value="${k}"${k === l.v ? " selected" : ""}>차량 ${k + 1}</option>`).join("")}</select>${l.qty > 1 ? `<button type="button" data-split="${i}">1개 나누기</button>` : ""}<b>${l.qty}개</b></div></li>`
+    : `<li>${esc(l.name)}<b>${l.qty}개</b></li>`).join("");
+}
+$("#vAdd").onclick = () => { vehs.push(newVeh()); drawVehs(); drawLines(); $("#vList").lastElementChild.querySelector(".vin").focus(); };
+$("#vList").addEventListener("input", e => { if (e.target.classList.contains("vin")) vehs[+e.target.dataset.i].text = e.target.value; });
+$("#vList").addEventListener("change", e => {
+  const t = e.target; if (t.type !== "file" || !t.files[0]) return;
+  const v = vehs[+t.dataset.i]; if (v.url) URL.revokeObjectURL(v.url);
+  v.file = t.files[0]; v.url = URL.createObjectURL(v.file); drawVehs();
+});
+$("#vList").addEventListener("click", e => {
+  const d = e.target.closest("[data-vdel]"), ph = e.target.closest("[data-vph]");
+  if (d) {
+    const i = +d.dataset.vdel; vehs.splice(i, 1);
+    lines.forEach(l => { if (l.v === i) l.v = 0; else if (l.v > i) l.v--; });
+    drawVehs(); drawLines();
+  } else if (ph) { const v = vehs[+ph.dataset.vph]; URL.revokeObjectURL(v.url); v.file = v.url = null; drawVehs(); }
+});
+$("#picked").addEventListener("change", e => { const s = e.target.closest("select[data-l]"); if (s) lines[+s.dataset.l].v = +s.value; });
+$("#picked").addEventListener("click", e => {
+  const b = e.target.closest("[data-split]"); if (!b) return;
+  const i = +b.dataset.split, l = lines[i];
+  l.qty--; lines.splice(i + 1, 0, {...l, qty: 1, v: (l.v + 1) % vehs.length}); drawLines();
+});
+const cleanVin = t => t.toUpperCase().replace(/[\s-]/g, "");
+function vehError() {
+  for (let i = 0; i < vehs.length; i++) {
+    const t = vehs[i].text.trim(), c = cleanVin(t), n = vehs.length > 1 ? `차량 ${i + 1}: ` : "";
+    if (vehs.length > 1 && !t && !vehs[i].file) return `${n}차대번호·차량번호를 적거나 사진을 넣어 주세요. 필요 없으면 삭제해 주세요.`;
+    if (/^[A-Z0-9]{15,19}$/.test(c)) {
+      if (c.length !== 17) return `${n}차대번호는 17자리입니다 (지금 ${c.length}자리).`;
+      if (/[IOQ]/.test(c)) return `${n}차대번호에는 I·O·Q가 들어가지 않습니다. 숫자 1·0인지 확인해 주세요.`;
+    }
+  }
+  return "";
+}
+async function shrink(file) {
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+    if (b) return {blob: b, type: "image/jpeg", ext: "jpg"};
+  } catch (_) {}
+  const ext = (file.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+  return {blob: file, type: file.type || "image/jpeg", ext};
+}
+async function uploadPhoto(file) {
+  const {blob, type, ext} = await shrink(file);
+  const path = `${todayKST().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+  const r = await fetch(`${SB_URL}/storage/v1/object/order-photos/${path}`, {method: "POST", headers: {...H, "Content-Type": type}, body: blob});
+  if (!r.ok) throw new Error("photo " + r.status);
+  return path;
+}
+async function vehiclesPayload() {
+  const out = [];
+  for (const v of vehs) {
+    const t = v.text.trim(), c = cleanVin(t), isVin = /^[A-HJ-NPR-Z0-9]{17}$/.test(c);
+    out.push({vin: isVin ? c : null, car: isVin ? null : (t || null), photo: v.file ? await uploadPhoto(v.file) : null});
+  }
+  return out.some(v => v.vin || v.car || v.photo) ? out : [];
 }
 function showSheet() {
   $("#sheet").classList.remove("ok"); $("#err").style.display = "none";
@@ -463,15 +571,20 @@ $("#form").addEventListener("submit", async e => {
   if (!shop) return fail("상호를 입력해 주세요.");
   if (!/^[0-9+\-() ]{8,20}$/.test(tel)) return fail("연락처를 숫자로 입력해 주세요.");
   if (mode === "order" && !cart.size) return fail("담은 품목이 없습니다.");
+  if (mode === "order") { const ve = vehError(); if (ve) return fail(ve); }
   $("#go").disabled = true;
   try {
     if (mode === "gb") {
       await post("groupbuy_applications", {groupbuy_id: gbs[gi].id, shop_name: shop, tel, qty: pvQ, memo: memo || null});
       loadGB(true);
     } else {
-      const items = [...cart.entries()].map(([id, v]) => ({product_id: id, name: v.name, qty: v.qty}));
-      await post("order_requests", {shop_name: shop, tel, memo: memo || null, items});
+      const vehicles = await vehiclesPayload();
+      const merged = new Map();
+      lines.forEach(l => { const v = vehicles.length ? Math.min(l.v, vehicles.length - 1) : 0, k = l.id + ":" + v;
+        merged.has(k) ? merged.get(k).qty += l.qty : merged.set(k, {product_id: l.id, name: l.name, qty: l.qty, v}); });
+      await post("order_requests", {shop_name: shop, tel, memo: memo || null, items: [...merged.values()], vehicles});
       [...cart.keys()].forEach(id => setQty(id, 0));
+      vehs.forEach(v => v.url && URL.revokeObjectURL(v.url)); vehs = []; lines = [];
     }
     $("#sheet").classList.add("ok"); f.reset();
   } catch (_) {

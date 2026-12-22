@@ -63,6 +63,29 @@ a{color:var(--blue);text-decoration:none}
 .st button.on[data-s="완료"]{background:var(--green);border-color:var(--green);color:#0A0A0B}
 .st button.on[data-s="취소"]{background:#3A3A3F;border-color:#3A3A3F;color:#fff}
 
+/* 차량·품번 */
+.vh{margin-top:4px;padding:10px 0 4px;border-top:1px dashed #2A2A2E;display:flex;flex-direction:column;gap:6px}
+.vh-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vh-h b{font-size:13px;font-weight:800;color:var(--blue)}
+.vh-h code{font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.04em;color:#fff}
+.vh-h .cp{height:28px;padding:0 8px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:700;color:var(--sub)}
+.vh-h .no{font-size:13px;color:var(--dim)}
+.vh-ph{width:120px;height:90px;object-fit:cover;display:block;background:#1C1C1F;cursor:pointer}
+.pi{padding:6px 0;border-bottom:1px solid #1E1E22;display:flex;flex-direction:column;gap:6px}
+.pi .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#D1D1D6}
+.pi .t b{flex:none}
+.pi .f{display:grid;grid-template-columns:1fr auto;gap:6px}
+.pi input{min-width:0;height:36px;padding:0 10px;border:1px solid #3A3A3F;border-radius:0;background:var(--bg2);color:#fff;font-size:15px;font-family:inherit}
+.pi .ps{display:flex}
+.pi .ps button{height:36px;padding:0 9px;border:1px solid #3A3A3F;margin-left:-1px;background:transparent;font-size:12px;font-weight:700;color:var(--sub)}
+.pi .ps button.on[data-ps="확정"]{background:var(--green);border-color:var(--green);color:#0A0A0B}
+.pi .ps button.on[data-ps="확인 필요"]{background:var(--orange);border-color:var(--orange);color:#0A0A0B}
+.pi .ps button.on[data-ps="품절"]{background:#3A3A3F;color:#fff}
+.psave{display:none;height:40px;border:0;background:#fff;color:#0A0A0B;font-size:14px;font-weight:800}
+.rq.dirty .psave{display:block}
+.phv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+.phv img{max-width:100%;max-height:100%;object-fit:contain}
+
 /* 상품 트리 */
 .top-cat{margin-top:22px}
 .top-cat:first-child{margin-top:0}
@@ -351,6 +374,70 @@ async function move(table, siblings, id, dir) {
 /* =========================================================
    접수
    ========================================================= */
+const PSTATE = ["확정", "확인 필요", "품절"];
+function orderBody(r) {
+  const vs = r.vehicles || [], items = r.items || [];
+  const row = (it, i) => `<div class="pi" data-i="${i}"><div class="t"><span>${esc(it.name)}</span><b>${esc(it.qty)}개</b></div>
+    <div class="f"><input value="${esc(it.part_no || "")}" placeholder="확정 품번" autocomplete="off" spellcheck="false" aria-label="${esc(it.name)} 품번">
+    <div class="ps">${PSTATE.map(p => `<button type="button" data-ps="${p}" class="${it.state === p ? "on" : ""}">${p}</button>`).join("")}</div></div></div>`;
+  if (!vs.length) return `<div>${items.map(row).join("")}</div><button type="button" class="psave">품번 저장</button>`;
+  return vs.map((v, k) => {
+    const its = items.map((it, i) => [it, i]).filter(([it]) => (it.v ?? 0) === k);
+    return `<div class="vh"><div class="vh-h"><b>차량 ${k + 1}</b>${v.vin ? `<code>${esc(v.vin)}</code><button type="button" class="cp" data-cp="${esc(v.vin)}">복사</button>`
+      : v.car ? `<code>${esc(v.car)}</code>` : `<span class="no">차대번호 없음${v.photo ? " · 사진 확인" : ""}</span>`}</div>
+      ${v.photo ? `<img class="vh-ph" data-ph="${esc(v.photo)}" alt="" aria-label="차량 ${k + 1} 사진">` : ""}
+      ${its.map(([it, i]) => row(it, i)).join("") || `<span class="no">배정된 품목 없음</span>`}</div>`;
+  }).join("") + `<button type="button" class="psave">품번 저장</button>`;
+}
+function bindParts(data) {
+  const byId = Object.fromEntries(data.map(r => [r.id, r]));
+  const main = $("#main");
+  main.querySelectorAll("img[data-ph]").forEach(async img => {
+    const {data: u} = await sb.storage.from("order-photos").createSignedUrl(img.dataset.ph, 3600);
+    if (u?.signedUrl) img.src = u.signedUrl;
+  });
+  main.querySelectorAll(".rq").forEach(card => {
+    const r = byId[card.dataset.id]; if (!r) return;
+    const items = (r.items || []).map(it => ({...it}));
+    const dirty = () => card.classList.add("dirty");
+    card.querySelectorAll(".pi").forEach(pi => {
+      const it = items[+pi.dataset.i];
+      pi.querySelector("input").addEventListener("input", e => {
+        it.part_no = e.target.value.trim();
+        if (it.part_no && !it.state) { it.state = "확정"; pi.querySelector('[data-ps="확정"]').classList.add("on"); }
+        dirty();
+      });
+      pi.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => {
+        it.state = it.state === b.dataset.ps ? null : b.dataset.ps;
+        pi.querySelectorAll("[data-ps]").forEach(x => x.classList.toggle("on", x.dataset.ps === it.state)); dirty();
+      });
+    });
+    card.querySelectorAll("[data-cp]").forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.cp); toast("차대번호를 복사했습니다"); } catch (_) { toast("복사가 안 됩니다. 길게 눌러 복사해 주세요"); }
+    });
+    card.querySelectorAll("img[data-ph]").forEach(img => img.onclick = () => {
+      if (!img.src) return;
+      const o = document.createElement("div"); o.className = "phv"; o.innerHTML = `<img src="${img.src}" alt="">`;
+      o.onclick = () => o.remove(); document.body.appendChild(o);
+    });
+    const save = card.querySelector(".psave"); if (!save) return;
+    save.onclick = async () => {
+      save.disabled = true;
+      const before = r.items || [];
+      const {error} = await sb.from("order_requests").update({items}).eq("id", r.id);
+      if (error) { save.disabled = false; return fail(error, "품번 저장"); }
+      // 새로 확정된 품번은 기록으로 남김 (다음 주문 때 추천 품번의 바탕)
+      const vs = r.vehicles || [];
+      const rec = items.map((it, i) => [it, before[i] || {}]).filter(([it, b]) => it.state === "확정" && it.part_no && (it.part_no !== b.part_no || b.state !== "확정"))
+        .map(([it]) => { const v = vs[it.v ?? 0] || {};
+          return {order_id: r.id, vin: v.vin || null, vin_prefix: v.vin ? v.vin.slice(0, 11) : null, car: v.car || null,
+                  product_id: it.product_id || null, product_name: it.name, part_no: it.part_no}; });
+      if (rec.length) await sb.from("part_confirmations").insert(rec);
+      r.items = items.map(it => ({...it}));
+      save.disabled = false; card.classList.remove("dirty"); toast("품번을 저장했습니다");
+    };
+  });
+}
 async function vReq() {
   const isO = reqSeg === "order";
   const q = isO ? sb.from("order_requests").select("*").order("created_at", {ascending: false}).limit(200)
@@ -365,13 +452,14 @@ async function vReq() {
     ${data.length ? data.map(r => `<div class="rq" data-id="${r.id}">
       <div class="a"><b>${esc(r.shop_name)}</b><time>${ago(r.created_at)}</time></div>
       <a class="tel" href="tel:${esc(r.tel.replace(/[^\d+]/g, ""))}">${esc(r.tel)}</a>
-      ${isO ? `<ul>${(r.items || []).map(it => `<li><span>${esc(it.name)}</span><b>${esc(it.qty)}개</b></li>`).join("")}</ul>`
+      ${isO ? orderBody(r)
             : `<ul><li><span>${esc(r.groupbuys?.name || "(삭제된 공동구매)")}</span><b>${r.qty}${esc(r.groupbuys?.unit || "개")}</b></li>
                ${r.groupbuys?.sale_price ? `<li><span>합계</span><b>${won(r.groupbuys.sale_price * r.qty)}원</b></li>` : ""}</ul>`}
       ${r.memo ? `<div class="memo">${esc(r.memo)}</div>` : ""}
       <div class="st">${STATUS.map(s => `<button type="button" data-s="${s}" class="${r.status === s ? "on" : ""}">${s}</button>`).join("")}</div>
     </div>`).join("") : `<div class="empty">아직 들어온 ${isO ? "주문 요청" : "신청"}이 없습니다.</div>`}
   </div>`;
+  if (isO) bindParts(data);
   $("#main").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { reqSeg = b.dataset.g; vReq(); });
   $("#main").querySelectorAll(".rq .st button").forEach(b => b.onclick = async () => {
     const card = b.closest(".rq"), s = b.dataset.s;
