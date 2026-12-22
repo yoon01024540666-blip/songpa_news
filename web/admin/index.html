@@ -70,7 +70,10 @@ a{color:var(--blue);text-decoration:none}
 .vh-h code{font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.04em;color:#fff}
 .vh-h .cp{height:28px;padding:0 8px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:700;color:var(--sub)}
 .vh-h .no{font-size:13px;color:var(--dim)}
-.vh-ph{width:120px;height:90px;object-fit:cover;display:block;background:#1C1C1F;cursor:pointer}
+.vh-ph{width:160px;height:120px;object-fit:cover;display:block;background:#1C1C1F;cursor:pointer}
+.vk{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.vk .vin,.pi .pv{height:36px;padding:0 10px;border:1px solid #3A3A3F;border-radius:0;background:var(--bg2);color:#fff;font-size:15px;font-family:inherit}
+.pi .pv{align-self:flex-start;color:var(--blue);font-weight:700}
 .pi{padding:6px 0;border-bottom:1px solid #1E1E22;display:flex;flex-direction:column;gap:6px}
 .pi .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#D1D1D6}
 .pi .t b{flex:none}
@@ -377,17 +380,16 @@ async function move(table, siblings, id, dir) {
 const PSTATE = ["확정", "확인 필요", "품절"];
 function orderBody(r) {
   const vs = r.vehicles || [], items = r.items || [];
+  const vehs = vs.length ? `<div class="vh">${vs.map((v, k) => `<div class="vk" data-k="${k}">
+      <div class="vh-h"><b>차량 ${k + 1}</b>${v.vin ? `<button type="button" class="cp" data-cp="${esc(v.vin)}">차대번호 복사</button>` : ""}</div>
+      ${v.photo ? `<img class="vh-ph" data-ph="${esc(v.photo)}" alt="" aria-label="차량 ${k + 1} 등록증 사진">` : ""}
+      <input class="vin" value="${esc(v.vin || v.car || "")}" placeholder="사진 보고 차대번호 입력 (기록용)" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="차량 ${k + 1} 차대번호">
+    </div>`).join("")}</div>` : "";
   const row = (it, i) => `<div class="pi" data-i="${i}"><div class="t"><span>${esc(it.name)}</span><b>${esc(it.qty)}개</b></div>
-    <div class="f"><input value="${esc(it.part_no || "")}" placeholder="확정 품번" autocomplete="off" spellcheck="false" aria-label="${esc(it.name)} 품번">
+    ${vs.length > 1 ? `<select class="pv" aria-label="${esc(it.name)} 차량">${vs.map((_, k) => `<option value="${k}"${(it.v ?? 0) === k ? " selected" : ""}>차량 ${k + 1}</option>`).join("")}</select>` : ""}
+    <div class="f"><input class="pn" value="${esc(it.part_no || "")}" placeholder="확정 품번" autocomplete="off" spellcheck="false" aria-label="${esc(it.name)} 품번">
     <div class="ps">${PSTATE.map(p => `<button type="button" data-ps="${p}" class="${it.state === p ? "on" : ""}">${p}</button>`).join("")}</div></div></div>`;
-  if (!vs.length) return `<div>${items.map(row).join("")}</div><button type="button" class="psave">품번 저장</button>`;
-  return vs.map((v, k) => {
-    const its = items.map((it, i) => [it, i]).filter(([it]) => (it.v ?? 0) === k);
-    return `<div class="vh"><div class="vh-h"><b>차량 ${k + 1}</b>${v.vin ? `<code>${esc(v.vin)}</code><button type="button" class="cp" data-cp="${esc(v.vin)}">복사</button>`
-      : v.car ? `<code>${esc(v.car)}</code>` : `<span class="no">차대번호 없음${v.photo ? " · 사진 확인" : ""}</span>`}</div>
-      ${v.photo ? `<img class="vh-ph" data-ph="${esc(v.photo)}" alt="" aria-label="차량 ${k + 1} 사진">` : ""}
-      ${its.map(([it, i]) => row(it, i)).join("") || `<span class="no">배정된 품목 없음</span>`}</div>`;
-  }).join("") + `<button type="button" class="psave">품번 저장</button>`;
+  return vehs + `<div>${items.map(row).join("")}</div><button type="button" class="psave">저장</button>`;
 }
 function bindParts(data) {
   const byId = Object.fromEntries(data.map(r => [r.id, r]));
@@ -399,10 +401,17 @@ function bindParts(data) {
   main.querySelectorAll(".rq").forEach(card => {
     const r = byId[card.dataset.id]; if (!r) return;
     const items = (r.items || []).map(it => ({...it}));
+    const vehicles = (r.vehicles || []).map(v => ({...v}));
     const dirty = () => card.classList.add("dirty");
+    card.querySelectorAll(".vk").forEach(vk => vk.querySelector(".vin").addEventListener("input", e => {
+      const t = e.target.value.trim().toUpperCase().replace(/[\s-]/g, ""), v = vehicles[+vk.dataset.k];
+      if (/^[A-HJ-NPR-Z0-9]{17}$/.test(t)) { v.vin = t; v.car = null; } else { v.vin = null; v.car = e.target.value.trim() || null; }
+      dirty();
+    }));
     card.querySelectorAll(".pi").forEach(pi => {
       const it = items[+pi.dataset.i];
-      pi.querySelector("input").addEventListener("input", e => {
+      pi.querySelector(".pv")?.addEventListener("change", e => { it.v = +e.target.value; dirty(); });
+      pi.querySelector(".pn").addEventListener("input", e => {
         it.part_no = e.target.value.trim();
         if (it.part_no && !it.state) { it.state = "확정"; pi.querySelector('[data-ps="확정"]').classList.add("on"); }
         dirty();
@@ -424,17 +433,17 @@ function bindParts(data) {
     save.onclick = async () => {
       save.disabled = true;
       const before = r.items || [];
-      const {error} = await sb.from("order_requests").update({items}).eq("id", r.id);
+      const {error} = await sb.from("order_requests").update({items, vehicles}).eq("id", r.id);
       if (error) { save.disabled = false; return fail(error, "품번 저장"); }
       // 새로 확정된 품번은 기록으로 남김 (다음 주문 때 추천 품번의 바탕)
-      const vs = r.vehicles || [];
+      const vs = vehicles;
       const rec = items.map((it, i) => [it, before[i] || {}]).filter(([it, b]) => it.state === "확정" && it.part_no && (it.part_no !== b.part_no || b.state !== "확정"))
         .map(([it]) => { const v = vs[it.v ?? 0] || {};
           return {order_id: r.id, vin: v.vin || null, vin_prefix: v.vin ? v.vin.slice(0, 11) : null, car: v.car || null,
                   product_id: it.product_id || null, product_name: it.name, part_no: it.part_no}; });
       if (rec.length) await sb.from("part_confirmations").insert(rec);
-      r.items = items.map(it => ({...it}));
-      save.disabled = false; card.classList.remove("dirty"); toast("품번을 저장했습니다");
+      r.items = items.map(it => ({...it})); r.vehicles = vehicles.map(v => ({...v}));
+      save.disabled = false; card.classList.remove("dirty"); toast("저장했습니다");
     };
   });
 }
