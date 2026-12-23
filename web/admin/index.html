@@ -852,7 +852,7 @@ async function vSet() {
       <label>대표 전화<input id="tel" value="${esc(S.tel || "")}"></label>
       <label>카카오톡 채널 주소<input id="kakao" value="${esc(S.kakao_url || "")}" placeholder="https://pf.kakao.com/..."></label>
       <label>주문·신청 알림 받을 메일<textarea id="mails" rows="2" placeholder="한 줄에 하나씩">${esc((A.notify_emails || []).join("\n"))}</textarea>
-        <span class="hint">주문 요청·공동구매 신청이 들어오면 이 주소로 메일이 갑니다. (메일 발송 연결 후 작동)</span></label>
+        <span class="hint">주문 요청·공동구매 신청이 들어오면 이 주소로 메일이 갑니다.</span></label>
       <button class="btn bl" type="button" id="saveSet">저장</button></div>
     <div class="sec"><h3>관리자</h3><div class="adm"><ul>${e.data.map(x => `<li><span>${esc(x.email.replace("@songpa-brief.pro", ""))}</span><span class="hint">${esc(x.name || "")}</span></li>`).join("")}</ul></div>
       <p class="hint" style="margin:0">관리자 추가·삭제는 개발 담당에게 요청해 주세요.</p></div>
