@@ -386,7 +386,7 @@ function orderBody(r) {
       <input class="vin" value="${esc(v.vin || v.car || "")}" placeholder="사진 보고 차대번호 입력 (기록용)" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="차량 ${k + 1} 차대번호">
     </div>`).join("")}</div>` : "";
   const row = (it, i) => `<div class="pi" data-i="${i}"><div class="t"><span>${esc(it.name)}</span><b>${esc(it.qty)}개</b></div>
-    ${vs.length > 1 ? `<select class="pv" aria-label="${esc(it.name)} 차량">${vs.map((_, k) => `<option value="${k}"${(it.v ?? 0) === k ? " selected" : ""}>차량 ${k + 1}</option>`).join("")}</select>` : ""}
+    ${vs.length > 1 || (vs.length && it.v == null) ? `<select class="pv" aria-label="${esc(it.name)} 차량">${it.v == null ? `<option value="" selected>차 지정 안 함</option>` : ""}${vs.map((_, k) => `<option value="${k}"${it.v === k ? " selected" : ""}>차량 ${k + 1}</option>`).join("")}</select>` : ""}
     <div class="f"><input class="pn" value="${esc(it.part_no || "")}" placeholder="확정 품번" autocomplete="off" spellcheck="false" aria-label="${esc(it.name)} 품번">
     <div class="ps">${PSTATE.map(p => `<button type="button" data-ps="${p}" class="${it.state === p ? "on" : ""}">${p}</button>`).join("")}</div></div></div>`;
   return vehs + `<div>${items.map(row).join("")}</div><button type="button" class="psave">저장</button>`;
@@ -410,7 +410,7 @@ function bindParts(data) {
     }));
     card.querySelectorAll(".pi").forEach(pi => {
       const it = items[+pi.dataset.i];
-      pi.querySelector(".pv")?.addEventListener("change", e => { it.v = +e.target.value; dirty(); });
+      pi.querySelector(".pv")?.addEventListener("change", e => { it.v = e.target.value === "" ? null : +e.target.value; dirty(); });
       pi.querySelector(".pn").addEventListener("input", e => {
         it.part_no = e.target.value.trim();
         if (it.part_no && !it.state) { it.state = "확정"; pi.querySelector('[data-ps="확정"]').classList.add("on"); }

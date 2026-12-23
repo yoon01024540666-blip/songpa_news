@@ -176,21 +176,44 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 .err{font-size:13px;color:#B42318;display:none}
 .done{display:none;padding:8px 0 4px;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .done b{font-size:18px;font-weight:800}.done p{margin:0;font-size:14px;color:var(--l-body)}
-.done .next{margin-top:10px;border:0 !important;background:#006E8C !important;color:#fff;font-size:16px !important;font-weight:800 !important;min-height:56px !important}
-.sheet.gb .done .next{display:none}
 .done button{margin-top:6px;width:100%;min-height:48px;border:1px solid #0A0A0B;background:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.sheet.ok form,.sheet.ok .picked{display:none}.sheet.ok .done{display:flex}
-/* 차량 정보: 사진 한 장이면 끝 */
-.veh{display:flex;flex-direction:column;gap:8px}
-.sheet.gb .veh{display:none}
-.vshot{min-height:60px;border:1.5px dashed #006E8C;background:#F2FAFC;display:flex !important;flex-direction:row !important;align-items:center;justify-content:center;gap:8px;font-size:16px !important;font-weight:800 !important;color:#006E8C !important;cursor:pointer}
-.vshot small{font-size:13px;font-weight:600;color:#5E7F89}
-.vpics{display:flex;flex-wrap:wrap;gap:8px}
-.vpics:empty{display:none}
-.vpic{position:relative;width:84px;height:63px}
-.vpic img{width:100%;height:100%;object-fit:cover;display:block}
-.vpic button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#0A0A0B;color:#fff;font-size:15px;line-height:26px;padding:0;cursor:pointer}
-.vtx{font-size:13px;color:var(--dim)}
+.sheet.ok form,.sheet.ok .picked,.sheet.ok .stp,.sheet.ok #toCar,.sheet.ok .back{display:none !important}.sheet.ok .done{display:flex}
+/* 주문 단계: 품목 → 차량 사진·품목 고르기 → 보내기 */
+.sheet .stp,.sheet #toCar,.sheet .back{display:none}
+.sheet[data-step="list"] form{display:none}
+.sheet[data-step="list"] #toCar{display:block}
+.sheet[data-step="car"] .picked,.sheet[data-step="car"] form{display:none}
+.sheet[data-step="car"] .stp{display:flex}
+.sheet[data-step="car"] .back,.sheet[data-step="send"]:not(.gb) .back{display:block}
+.back{align-self:flex-start;margin:-6px 0 -6px -4px;padding:6px 4px;border:0;background:transparent;font-size:14px;font-weight:700;color:var(--dim);cursor:pointer}
+.stp{flex-direction:column;gap:12px}
+.q{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.vshot{min-height:120px;border:2px dashed #006E8C;background:#F2FAFC;display:flex !important;flex-direction:column !important;align-items:center;justify-content:center;gap:8px;font-size:18px !important;font-weight:800 !important;color:#006E8C !important;cursor:pointer}
+.asg{display:none;flex-direction:column;gap:12px}
+.stp.has .asg{display:flex}.stp.has #shot,.stp.has #carQ{display:none !important}
+.cimg{position:relative}
+.cimg img{width:100%;max-height:200px;object-fit:cover;display:block}
+.cimg .re{position:absolute;right:8px;bottom:8px;display:block !important;padding:8px 12px;background:rgba(10,10,11,.8);color:#fff !important;font-size:13px !important;cursor:pointer}
+.pick{margin:0;padding:0;list-style:none;border-top:1px solid #E5E5EA}
+.pick li{min-height:56px;padding:8px 0;border-bottom:1px solid #E5E5EA;display:flex;align-items:center;gap:12px;font-size:16px;cursor:pointer}
+.pick .ck{flex:none;width:26px;height:26px;border:2px solid #C7C7CC;display:flex;align-items:center;justify-content:center}
+.pick li.on .ck{background:#006E8C;border-color:#006E8C}
+.pick li.on .ck::after{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.pick .nm{flex:1;min-width:0}
+.pick li:not(.on) .nm{color:var(--dim)}
+.pick .qs{flex:none;display:flex;align-items:center}
+.pick .qs button{width:40px;height:40px;border:1px solid #C7C7CC;background:#fff;font-size:20px;line-height:1;cursor:pointer}
+.pick .qs b{min-width:44px;text-align:center;font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.two .go{margin:0}
+.sub{min-height:52px;border:1.5px solid #0A0A0B;background:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.skip{align-self:center;border:0;background:transparent;padding:8px;font-size:14px;font-weight:600;color:var(--dim);text-decoration:underline;cursor:pointer}
+.stp.has .skip{display:none}
+.picked li.cs{justify-content:flex-start;align-items:center}
+.picked li.cs img{flex:none;width:56px;height:42px;object-fit:cover}
+.picked li.cs div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.picked li.cs div b{font-size:14px;font-weight:800;color:#006E8C}
+.picked li.cs div span{font-size:14px;color:var(--l-body)}
 </style>
 </head>
 <body>
@@ -237,16 +260,25 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
       <div><span id="sheetKind">주문 요청</span><b id="sheetTitle">담은 품목</b></div>
       <button class="x" type="button" id="closeSheet" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#0A0A0B" stroke-width="2"/></svg></button>
     </div>
+    <button type="button" class="back" id="back">‹ 이전</button>
     <ul class="picked" id="picked"></ul>
-    <form id="form" novalidate>
-      <div class="veh" id="veh">
-        <label class="vshot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="vshotT">차량 등록증 찍기</span><small>(선택)</small><input type="file" accept="image/*" id="vFile" hidden></label>
-        <div class="vpics" id="vPics"></div>
-        <div class="vtx" id="vTx">차가 여러 대면 <b>한 대씩</b> 보내주세요. 보낸 뒤 바로 다음 차를 주문할 수 있습니다.</div>
+    <button type="button" class="go" id="toCar">다음</button>
+    <div class="stp" id="stCar">
+      <p class="q" id="carQ">1번 차 등록증을 찍어주세요</p>
+      <label class="vshot" id="shot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>등록증 찍기</span><input type="file" accept="image/*" id="vFile" hidden></label>
+      <div class="asg" id="asg">
+        <div class="cimg"><img id="carImg" alt=""><label class="re">다시 찍기<input type="file" accept="image/*" id="vFile2" hidden></label></div>
+        <p class="q">이 차에 들어갈 품목을 눌러주세요</p>
+        <ul class="pick" id="pick"></ul>
+        <div class="err" id="carErr"></div>
+        <div class="two"><button type="button" class="sub" id="moreCar">차 한 대 더</button><button type="button" class="go" id="carDone">다음</button></div>
       </div>
+      <button type="button" class="skip" id="skip">사진 없이 넘어가기</button>
+    </div>
+    <form id="form" novalidate>
       <label>상호<input name="shop" autocomplete="organization" maxlength="60" placeholder="예: 송파모터스"></label>
       <label>연락처<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
-      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="차대번호·차종 등 (안 적어도 됩니다)"></textarea></label>
+      <label>요청사항 (선택)<textarea name="memo" rows="3" maxlength="1000" placeholder="희망 수령일 등 (안 적어도 됩니다)"></textarea></label>
       <div class="err" id="err"></div>
       <button class="go" type="submit" id="go">주문 요청 보내기</button>
       <div class="note">결제는 지회와 통화 후 진행됩니다. 남겨주신 연락처는 주문 확인 용도로만 씁니다.</div>
@@ -254,8 +286,7 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
     <div class="done">
       <b id="doneT">주문 요청이 접수됐습니다</b>
       <p id="doneP">지회에서 확인 후 연락드리겠습니다.</p>
-      <button type="button" id="nextCar" class="next">다른 차도 주문하기</button>
-      <button type="button" id="doneBtn">다 됐어요</button>
+      <button type="button" id="doneBtn">확인</button>
     </div>
   </div>
 </div>
@@ -446,7 +477,7 @@ $("#pvImgs").addEventListener("scroll", () => {
 $("#pvGo").onclick = () => {
   if (pv.kind === "p") { setQty(pv.id, pvQ); closePV(); return; }
   const g = gbs[gi]; mode = "gb"; closePV();
-  $("#sheet").classList.add("gb");
+  $("#sheet").classList.add("gb"); $("#sheet").dataset.step = "send";
   $("#sheetKind").textContent = "공동구매 신청"; $("#sheetTitle").textContent = g.name;
   $("#picked").innerHTML = `<li>수량<b>${pvQ}${esc(g.unit || "개")}</b></li><li>합계<b>${g.sale_price ? won(g.sale_price * pvQ) + "원" : "문의"}</b></li>`;
   $("#go").textContent = "공동구매 신청하기"; $("#doneT").textContent = "공동구매 신청이 접수됐습니다";
@@ -454,33 +485,91 @@ $("#pvGo").onclick = () => {
 };
 
 /* ---------- 주문 · 신청 양식 ---------- */
+let cars = [], cur = 0;   // [{file, url, sel:{productId: qty}}]
+const setStep = st => { $("#sheet").dataset.step = st; $("#sheet").scrollTop = 0; };
+const qtyOf = id => cart.get(id)?.qty || 0;
+const usedElse = (id, k) => cars.reduce((n, c, i) => n + (i === k ? 0 : (c.sel[id] || 0)), 0);
+const availFor = (id, k) => Math.max(0, qtyOf(id) - usedElse(id, k));
+const leftover = () => [...cart.keys()].some(id => qtyOf(id) - cars.reduce((n, c) => n + (c.sel[id] || 0), 0) > 0);
+function listPlain() { $("#picked").innerHTML = [...cart.values()].map(v => `<li>${esc(v.name)}<b>${v.qty}개</b></li>`).join(""); }
 function openOrder() {
   if (!cart.size) return;
   mode = "order"; $("#sheet").classList.remove("gb");
   $("#sheetKind").textContent = "주문 요청"; $("#sheetTitle").textContent = "담은 품목";
   $("#go").textContent = "주문 요청 보내기"; $("#doneT").textContent = "주문 요청이 접수됐습니다";
-  $("#picked").innerHTML = [...cart.values()].map(v => `<li>${esc(v.name)}<b>${v.qty}개</b></li>`).join("");
-  drawPics();
+  cars.forEach(c => c.url && URL.revokeObjectURL(c.url)); cars = []; cur = 0;
+  listPlain(); setStep("list");
   const me = (() => { try { return JSON.parse(localStorage.getItem("me") || "{}"); } catch (_) { return {}; } })();
   const f = $("#form"); if (!f.shop.value && me.shop) f.shop.value = me.shop; if (!f.tel.value && me.tel) f.tel.value = me.tel;
   showSheet();
 }
-
-/* ---------- 차량 사진 (등록증) ---------- */
-let pics = [];   // [{file, url}]
-function drawPics() {
-  $("#vPics").innerHTML = pics.map((p, i) => `<div class="vpic"><img src="${p.url}" alt="등록증 사진 ${i + 1}"><button type="button" data-rm="${i}" aria-label="사진 ${i + 1} 빼기">×</button></div>`).join("");
-  $("#vshotT").textContent = pics.length ? "다시 찍기" : "차량 등록증 찍기";
+function drawCar() {
+  const c = cars[cur], st = $("#stCar");
+  $("#sheetTitle").textContent = `${cur + 1}번 차`;
+  $("#carQ").textContent = c.url ? `${cur + 1}번 차` : `${cur + 1}번 차 등록증을 찍어주세요`;
+  st.classList.toggle("has", !!c.url);
+  $("#carErr").style.display = "none";
+  if (!c.url) return;
+  $("#carImg").src = c.url;
+  $("#pick").innerHTML = [...cart.entries()].map(([id, v]) => {
+    const max = availFor(id, cur), q = c.sel[id] || 0;
+    if (!max && !q) return "";
+    return `<li data-id="${id}" class="${q ? "on" : ""}"><span class="ck" aria-hidden="true"></span><span class="nm">${esc(v.name)}</span>${max > 1
+      ? `<span class="qs"><button type="button" data-d="-1" aria-label="빼기">−</button><b>${q}개</b><button type="button" data-d="1" aria-label="더하기">+</button></span>` : ""}</li>`;
+  }).join("");
+  const total = [...cart.values()].reduce((n, v) => n + v.qty, 0);
+  $("#moreCar").style.display = total > 1 ? "" : "none";
+  $(".two").style.gridTemplateColumns = $("#moreCar").style.display === "none" ? "1fr" : "";
 }
-$("#vFile").addEventListener("change", e => {
-  const f = e.target.files[0]; if (!f) return;
-  pics.forEach(p => URL.revokeObjectURL(p.url));
-  pics = [{file: f, url: URL.createObjectURL(f)}]; e.target.value = ""; drawPics();
+function gotCarPhoto(f) {
+  const c = cars[cur]; if (c.url) URL.revokeObjectURL(c.url);
+  c.file = f; c.url = URL.createObjectURL(f);
+  if (!Object.keys(c.sel).length) [...cart.keys()].forEach(id => { const a = availFor(id, cur); if (a) c.sel[id] = a; });
+  drawCar();
+}
+$("#toCar").onclick = () => { if (!cars.length) cars = [{file: null, url: null, sel: {}}]; cur = 0; setStep("car"); drawCar(); };
+[$("#vFile"), $("#vFile2")].forEach(inp => inp.addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) gotCarPhoto(f); }));
+$("#pick").addEventListener("click", e => {
+  const li = e.target.closest("li[data-id]"); if (!li) return;
+  const id = li.dataset.id, c = cars[cur], max = availFor(id, cur), d = e.target.closest("[data-d]");
+  const q = c.sel[id] || 0;
+  c.sel[id] = d ? Math.min(max, Math.max(0, q + +d.dataset.d)) : (q ? 0 : max);
+  if (!c.sel[id]) delete c.sel[id];
+  drawCar();
 });
-$("#vPics").addEventListener("click", e => {
-  const b = e.target.closest("[data-rm]"); if (!b) return;
-  URL.revokeObjectURL(pics[+b.dataset.rm].url); pics.splice(+b.dataset.rm, 1); drawPics();
-});
+const carHasItems = c => Object.values(c.sel).some(q => q > 0);
+$("#moreCar").onclick = () => {
+  if (!carHasItems(cars[cur])) { $("#carErr").textContent = "이 차에 들어갈 품목을 하나 이상 눌러주세요."; $("#carErr").style.display = "block"; return; }
+  if (cur === cars.length - 1 && !leftover()) { $("#carErr").textContent = "다음 차에 넣을 품목이 남아있지 않습니다. 이 차에서 몇 개 빼고 눌러주세요."; $("#carErr").style.display = "block"; return; }
+  if (cur === cars.length - 1) cars.push({file: null, url: null, sel: {}});
+  cur++; drawCar();
+};
+function toSend() {
+  cars = cars.filter(c => c.url && carHasItems(c));
+  setStep("send"); $("#sheetTitle").textContent = "보내기";
+  if (!cars.length) return listPlain();
+  const rest = [...cart.entries()].map(([id, v]) => [v.name, qtyOf(id) - cars.reduce((n, c) => n + (c.sel[id] || 0), 0)]).filter(([, q]) => q > 0);
+  const nm = id => cart.get(id)?.name || "";
+  $("#picked").innerHTML = cars.map((c, k) => `<li class="cs"><img src="${c.url}" alt=""><div><b>${k + 1}번 차</b><span>${Object.entries(c.sel).filter(([, q]) => q).map(([id, q]) => `${esc(nm(id))} ${q}개`).join(" · ")}</span></div></li>`).join("")
+    + (rest.length ? `<li class="cs"><div><b>차 지정 안 함</b><span>${rest.map(([n, q]) => `${esc(n)} ${q}개`).join(" · ")}</span></div></li>` : "");
+}
+$("#carDone").onclick = () => {
+  if (!carHasItems(cars[cur])) { $("#carErr").textContent = "이 차에 들어갈 품목을 하나 이상 눌러주세요."; $("#carErr").style.display = "block"; return; }
+  toSend();
+};
+$("#skip").onclick = toSend;
+$("#back").onclick = () => {
+  const st = $("#sheet").dataset.step;
+  if (st === "send") {
+    if (!cars.length) cars = [{file: null, url: null, sel: {}}];
+    cur = cars.length - 1; setStep("car"); drawCar();
+  } else if (st === "car") {
+    if (cur > 0) { if (!cars[cur].url) cars.splice(cur, 1); cur--; drawCar(); }
+    else { $("#sheetTitle").textContent = "담은 품목"; listPlain(); setStep("list"); }
+  }
+};
+
+/* ---------- 차량 사진 업로드 ---------- */
 async function shrink(file) {
   try {
     const bm = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
@@ -499,11 +588,6 @@ async function uploadPhoto(file) {
   if (!r.ok) throw new Error("photo " + r.status);
   return path;
 }
-async function vehiclesPayload() {
-  const out = [];
-  for (const p of pics) { try { out.push({vin: null, car: null, photo: await uploadPhoto(p.file)}); } catch (_) {} }
-  return out;
-}
 function showSheet() {
   $("#sheet").classList.remove("ok"); $("#err").style.display = "none";
   $("#ov").classList.add("show"); $("#ov").setAttribute("aria-hidden", "false");
@@ -513,7 +597,6 @@ $("#openSheet").onclick = openOrder;
 $("#barCart").onclick = openOrder;
 $("#closeSheet").onclick = closeSheet;
 $("#doneBtn").onclick = closeSheet;
-$("#nextCar").onclick = () => { closeSheet(); window.scrollTo({top: Math.max(0, $("#cats").offsetTop - 70), behavior: "smooth"}); };
 $("#ov").addEventListener("click", e => { if (e.target.id === "ov") closeSheet(); });
 $("#form").addEventListener("input", () => { $("#err").style.display = "none"; });
 
@@ -531,11 +614,16 @@ $("#form").addEventListener("submit", async e => {
       await post("groupbuy_applications", {groupbuy_id: gbs[gi].id, shop_name: shop, tel, qty: pvQ, memo: memo || null});
       loadGB(true);
     } else {
-      const vehicles = await vehiclesPayload();
-      const items = [...cart.entries()].map(([id, v]) => ({product_id: id, name: v.name, qty: v.qty, v: 0}));
+      const vehicles = [], items = [], ok = [];
+      for (const c of cars) { try { vehicles.push({vin: null, car: null, photo: await uploadPhoto(c.file)}); ok.push(c); } catch (_) {} }
+      ok.forEach((c, k) => Object.entries(c.sel).forEach(([id, q]) => { if (q > 0) items.push({product_id: id, name: cart.get(id).name, qty: q, v: k}); }));
+      [...cart.entries()].forEach(([id, v]) => {
+        const rest = v.qty - ok.reduce((n, c) => n + (c.sel[id] || 0), 0);
+        if (rest > 0) items.push({product_id: id, name: v.name, qty: rest, v: ok.length ? null : 0});
+      });
       await post("order_requests", {shop_name: shop, tel, memo: memo || null, items, vehicles});
       [...cart.keys()].forEach(id => setQty(id, 0));
-      pics.forEach(p => URL.revokeObjectURL(p.url)); pics = [];
+      cars.forEach(c => c.url && URL.revokeObjectURL(c.url)); cars = [];
     }
     try { localStorage.setItem("me", JSON.stringify({shop, tel})); } catch (_) {}
     $("#sheet").classList.add("ok"); f.reset();
