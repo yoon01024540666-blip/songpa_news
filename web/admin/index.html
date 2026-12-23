@@ -455,12 +455,24 @@ async function vReq() {
   if (tab !== "req") return;
   if (error) return fail(error, "불러오기");
   const open = data.filter(r => r.status === "접수").length;
+  // 같은 업체가 1시간 안에 여러 건 보내면 '차 n대 중 k번째'로 묶어 표시
+  const grpTag = {};
+  if (isO) {
+    const asc = [...data].sort((a, b) => a.created_at.localeCompare(b.created_at)), used = new Set();
+    asc.forEach(r => {
+      if (used.has(r.id)) return;
+      const key = r.tel.replace(/\D/g, ""), t0 = Date.parse(r.created_at), g = [r];
+      asc.forEach(x => { if (x !== r && !used.has(x.id) && x.tel.replace(/\D/g, "") === key && Date.parse(x.created_at) - Date.parse(g[g.length - 1].created_at) <= 60 * 60e3 && Date.parse(x.created_at) >= t0) g.push(x); });
+      if (g.length > 1) g.forEach((x, k) => { used.add(x.id); grpTag[x.id] = `같은 업체 차 ${g.length}대 중 ${k + 1}번째`; });
+    });
+  }
   $("#main").innerHTML = `<div class="pg">
     <div class="seg"><button type="button" data-g="order" class="${isO ? "on" : ""}">쇼핑몰 주문 요청</button><button type="button" data-g="gb" class="${isO ? "" : "on"}">공동구매 신청</button></div>
     <div class="h"><h2>${isO ? "주문 요청" : "공동구매 신청"}</h2><span>새 접수 ${open}건 · 전체 ${data.length}건</span></div>
     ${data.length ? data.map(r => `<div class="rq" data-id="${r.id}">
       <div class="a"><b>${esc(r.shop_name)}</b><time>${ago(r.created_at)}</time></div>
       <a class="tel" href="tel:${esc(r.tel.replace(/[^\d+]/g, ""))}">${esc(r.tel)}</a>
+      ${grpTag[r.id] ? `<span class="tag bl" style="align-self:flex-start">${grpTag[r.id]}</span>` : ""}
       ${isO ? orderBody(r)
             : `<ul><li><span>${esc(r.groupbuys?.name || "(삭제된 공동구매)")}</span><b>${r.qty}${esc(r.groupbuys?.unit || "개")}</b></li>
                ${r.groupbuys?.sale_price ? `<li><span>합계</span><b>${won(r.groupbuys.sale_price * r.qty)}원</b></li>` : ""}</ul>`}

@@ -176,6 +176,8 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 .err{font-size:13px;color:#B42318;display:none}
 .done{display:none;padding:8px 0 4px;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .done b{font-size:18px;font-weight:800}.done p{margin:0;font-size:14px;color:var(--l-body)}
+.done .next{margin-top:10px;border:0 !important;background:#006E8C !important;color:#fff;font-size:16px !important;font-weight:800 !important;min-height:56px !important}
+.sheet.gb .done .next{display:none}
 .done button{margin-top:6px;width:100%;min-height:48px;border:1px solid #0A0A0B;background:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .sheet.ok form,.sheet.ok .picked{display:none}.sheet.ok .done{display:flex}
 /* 차량 정보: 사진 한 장이면 끝 */
@@ -240,7 +242,7 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
       <div class="veh" id="veh">
         <label class="vshot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="vshotT">차량 등록증 찍기</span><small>(선택)</small><input type="file" accept="image/*" id="vFile" hidden></label>
         <div class="vpics" id="vPics"></div>
-        <div class="vtx" id="vTx">차가 여러 대면 등록증을 한 장씩 더 찍어주세요</div>
+        <div class="vtx" id="vTx">차가 여러 대면 <b>한 대씩</b> 보내주세요. 보낸 뒤 바로 다음 차를 주문할 수 있습니다.</div>
       </div>
       <label>상호<input name="shop" autocomplete="organization" maxlength="60" placeholder="예: 송파모터스"></label>
       <label>연락처<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
@@ -251,8 +253,9 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
     </form>
     <div class="done">
       <b id="doneT">주문 요청이 접수됐습니다</b>
-      <p>지회에서 확인 후 연락드리겠습니다.</p>
-      <button type="button" id="doneBtn">확인</button>
+      <p id="doneP">지회에서 확인 후 연락드리겠습니다.</p>
+      <button type="button" id="nextCar" class="next">다른 차도 주문하기</button>
+      <button type="button" id="doneBtn">다 됐어요</button>
     </div>
   </div>
 </div>
@@ -467,12 +470,12 @@ function openOrder() {
 let pics = [];   // [{file, url}]
 function drawPics() {
   $("#vPics").innerHTML = pics.map((p, i) => `<div class="vpic"><img src="${p.url}" alt="등록증 사진 ${i + 1}"><button type="button" data-rm="${i}" aria-label="사진 ${i + 1} 빼기">×</button></div>`).join("");
-  $("#vshotT").textContent = pics.length ? "한 장 더 찍기" : "차량 등록증 찍기";
-  $("#vTx").style.display = pics.length ? "block" : "none";
+  $("#vshotT").textContent = pics.length ? "다시 찍기" : "차량 등록증 찍기";
 }
 $("#vFile").addEventListener("change", e => {
   const f = e.target.files[0]; if (!f) return;
-  pics.push({file: f, url: URL.createObjectURL(f)}); e.target.value = ""; drawPics();
+  pics.forEach(p => URL.revokeObjectURL(p.url));
+  pics = [{file: f, url: URL.createObjectURL(f)}]; e.target.value = ""; drawPics();
 });
 $("#vPics").addEventListener("click", e => {
   const b = e.target.closest("[data-rm]"); if (!b) return;
@@ -510,6 +513,7 @@ $("#openSheet").onclick = openOrder;
 $("#barCart").onclick = openOrder;
 $("#closeSheet").onclick = closeSheet;
 $("#doneBtn").onclick = closeSheet;
+$("#nextCar").onclick = () => { closeSheet(); window.scrollTo({top: Math.max(0, $("#cats").offsetTop - 70), behavior: "smooth"}); };
 $("#ov").addEventListener("click", e => { if (e.target.id === "ov") closeSheet(); });
 $("#form").addEventListener("input", () => { $("#err").style.display = "none"; });
 
