@@ -324,6 +324,7 @@ AUTO_BAD = re.compile(r"기능사|자격증 취득|직업전문학교|고등학�
                       r"포토|화보|영상|중학생|황당|충격|경악|페라리|람보르기니|슈퍼카|연예|배우|가수|"
                       r"재건축|재개발|정비사업|정비구역|정비계획|추진위|도시정비|주거환경|하천 정비|도로 정비|"
                       r"주택|분양|아파트|건설사|시공사|국토부 - 정비업계|LH")
+AUTO_BAD_SRC = {"vietnam.vn"}  # 번역 재게시 사이트 등
 GN = "https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q="
 
 
@@ -341,6 +342,22 @@ def _similar(a: str, b: str) -> bool:
 def ago(t: dt.datetime, now: dt.datetime) -> str:
     h = int((now - t).total_seconds() // 3600)
     return "방금" if h < 1 else (f"{h}시간 전" if h < 24 else f"{h // 24}일 전")
+
+
+AUTO_TOPICS = [  # 위에서부터 먼저 맞는 주제로 분류 (정비수가처럼 보험+정비 겹치면 정비업계)
+    ("정비업계", ["정비업", "정비수가", "수가", "정비공임", "정비요금", "공임", "카센터", "정비소", "정비업체", "출장정비", "애프터마켓"]),
+    ("보험", ["보험", "손해율", "손보", "보상"]),
+    ("전기차", ["전기차", "배터리", "하이브리드", "충전"]),
+    ("부품", ["부품", "타이어", "엔진오일", "필터"]),
+    ("제도", ["자동차관리법", "자동차검사", "국토부", "국토교통부", "단속", "과태료", "리콜"]),
+]
+
+
+def _topic(title: str) -> str:
+    for name, kws in AUTO_TOPICS:
+        if any(kw in title for kw in kws):
+            return name
+    return "기타"
 
 
 def find_article(headline: str, source: str) -> str | None:
@@ -386,6 +403,8 @@ def build_auto_news(now: dt.datetime, k: int = 3, hours: int = 24) -> list[dict]
                 continue
             if now - t > dt.timedelta(hours=hours) or not title:
                 continue
+            if src.lower() in AUTO_BAD_SRC:
+                continue
             raw.append({"title": title, "source": src, "url": clean(it.link.text), "t": t})
         time.sleep(0.5)
     # 같은 사건끼리 묶기 → 여러 언론이 다룬 이슈일수록 가산점
@@ -410,7 +429,19 @@ def build_auto_news(now: dt.datetime, k: int = 3, hours: int = 24) -> list[dict]
         if sc > 0:
             scored.append((sc, head["t"], {**head, "outlets": len(c), "when": ago(head["t"], now)}))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    out = [x[2] for x in scored[:k]]
+    # 한 주제(보험 등)가 몰리지 않게 주제당 1건씩 먼저 고르고, 모자라면 점수순으로 채움
+    out, used = [], set()
+    for x in scored:
+        tp = _topic(x[2]["title"])
+        if tp not in used:
+            out.append(x[2]); used.add(tp)
+        if len(out) == k:
+            break
+    for x in scored:
+        if len(out) == k:
+            break
+        if x[2] not in out and _topic(x[2]["title"]) != "보험":
+            out.append(x[2])
     log.info("자동차·정비 뉴스 후보 %d건(묶음 %d) → %d건", len(raw), len(clusters), len(out))
     return out
 
