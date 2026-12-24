@@ -105,8 +105,9 @@ def build_hansung(today: dt.date, k: int) -> list[dict]:
         summary = clean(ni.select_one(".detail").get_text(" ")) if ni.select_one(".detail") else ""
         if not head or not summary:
             continue
-        out.append({"headline": clean(head.get_text()), "summary": summary, "source": source,
-                    "url": f"{base}/daily?d={today:%Y%m%d}&hn={i:02d}"})
+        headline = clean(head.get_text())
+        url = find_article(headline, source) or f"{base}/daily?d={today:%Y%m%d}&hn={i:02d}"
+        out.append({"headline": headline, "summary": summary, "source": source, "url": url})
         if len(out) == k:
             break
     log.info("한성 브리핑 뉴스 %d건", len(out))
@@ -340,6 +341,30 @@ def _similar(a: str, b: str) -> bool:
 def ago(t: dt.datetime, now: dt.datetime) -> str:
     h = int((now - t).total_seconds() // 3600)
     return "방금" if h < 1 else (f"{h}시간 전" if h < 24 else f"{h // 24}일 전")
+
+
+def find_article(headline: str, source: str) -> str | None:
+    """한성 브리핑에는 원문 링크가 없어서, 제목·언론사로 구글 뉴스에서 원문 기사를 찾는다."""
+    try:
+        soup = BeautifulSoup(get(GN + quote(f"{headline} when:3d")).content, "xml")
+    except Exception as e:
+        log.warning("원문 기사 검색 실패 (%s): %s", headline[:12], e)
+        return None
+    best = None
+    hn = _norm(headline)
+    for it in soup.find_all("item")[:15]:
+        src = clean(it.source.text) if it.source else ""
+        title = clean(it.title.text)
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3].strip()
+        same_src = bool(source) and (source in src or src in source)
+        similar = _similar(hn, _norm(title))
+        if same_src and similar:
+            return clean(it.link.text)
+        if best is None and (same_src or similar):
+            best = clean(it.link.text)
+    time.sleep(0.3)
+    return best
 
 
 def build_auto_news(now: dt.datetime, k: int = 3, hours: int = 24) -> list[dict]:
