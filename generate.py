@@ -494,7 +494,12 @@ def scrape_car_list(path: str, today: dt.date, extra: str = "", pages: int = 4) 
             m = ID_RE.search(a.get("onclick", ""))
             rows.append({"title": clean(strong.get_text(" ")), "date": date, "id": m.group(1) if m else None})
             found += 1
-        if not found or len([r for r in rows if r["date"] <= today]) >= 6:
+        if not found:
+            break
+        if pages > 4:  # 모아보기 채우기: 한 달 전 건까지 닿을 때까지
+            if min(r["date"] for r in rows) < today - dt.timedelta(days=31):
+                break
+        elif len([r for r in rows if r["date"] <= today]) >= 6:
             break
     return rows
 
@@ -1020,8 +1025,9 @@ def main() -> int:
     auto_news = build_auto_news(now, args.auto_news)
     global RECALL_PAGES
     prev_archive = load_prev_archive()
-    if not prev_archive:
-        RECALL_PAGES = 10
+    oldest = min((str(x.get("date", ""))[:10] for x in prev_archive), default="")
+    if not prev_archive or oldest > (today - dt.timedelta(days=28)).isoformat():
+        RECALL_PAGES = 12  # 모아보기가 아직 한 달을 못 채웠으면 깊게 읽음
     recalls = build_recalls(today, args.recalls)
     last = load_last(today)
     if not recalls and RECALL_FAILED and last.get("recalls"):
