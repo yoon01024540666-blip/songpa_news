@@ -591,7 +591,7 @@ def build_recalls(today: dt.date, k: int) -> list[dict]:
     sources = [("grts", "/ri/grts/list.do", "", "무상수리"), ("stat", "/ri/stat/list.do", "&ctype=O", "리콜")]
     for kind, path, extra, label in sources:
         try:
-            rows = scrape_car_list(path, today, extra)
+            rows = scrape_car_list(path, today, extra, pages=RECALL_PAGES)
         except Exception as e:
             log.warning("리콜센터 실패 %s: %s", path, e)
             continue
@@ -613,24 +613,64 @@ def build_recalls(today: dt.date, k: int) -> list[dict]:
             out.append({"kind": label, "src": kind, "id": r["id"], "maker": maker, "models": models,
                         "headline": " ".join(x for x in [maker_label(maker, models), short_model(models)] if x) + f" — {short_part(part)}", "date": r["date"], "url": url})
     out.sort(key=lambda x: x["date"], reverse=True)
+    global RECALL_ALL
+    RECALL_ALL = list(out)
     out = out[:k]
     for it in out:  # 상세 정보는 보여줄 건만 조회
-        d = fetch_car_detail(it["src"], it["id"]) if it["id"] else {}
-        desc = d.get("무상점검내용") or d.get("결함내용") or ""
-        n = re.sub(r"\D", "", d.get("대수") or d.get("대상수량") or "")
-        qty = f"{int(n):,}대" if n else ""
-        prod = fmt_span(d.get("생산기간", ""))
-        period = d.get("무상수리기간") or d.get("시정기간") or ""
-        it.update({
-            "desc": short_desc(desc) if desc else "",
-            "action": d.get("조치사항") or d.get("시정방법") or "",
-            "target": " · ".join(x for x in [f"{prod} 생산" if prod else "", qty] if x),
-            "period": fmt_span(period, "day"),
-            "contact": d.get("기타문의", ""),
-            "date_label": f"{it['date']:%Y.%m.%d}",
-        })
-    log.info("리콜·무상수리 %d건", len(out))
+        fill_recall_detail(it)
+    log.info("리콜·무상수리 %d건 (최근 목록 %d건)", len(out), len(RECALL_ALL))
     return out
+
+
+def fill_recall_detail(it: dict) -> None:
+    d = fetch_car_detail(it["src"], it["id"]) if it.get("id") else {}
+    desc = d.get("무상점검내용") or d.get("결함내용") or ""
+    n = re.sub(r"\D", "", d.get("대수") or d.get("대상수량") or "")
+    qty = f"{int(n):,}대" if n else ""
+    prod = fmt_span(d.get("생산기간", ""))
+    period = d.get("무상수리기간") or d.get("시정기간") or ""
+    it.update({
+        "desc": short_desc(desc) if desc else "",
+        "action": d.get("조치사항") or d.get("시정방법") or "",
+        "target": " · ".join(x for x in [f"{prod} 생산" if prod else "", qty] if x),
+        "period": fmt_span(period, "day"),
+        "contact": d.get("기타문의", ""),
+        "date_label": f"{it['date']:%Y.%m.%d}" if isinstance(it["date"], dt.date) else str(it["date"]).replace("-", "."),
+        "detail": bool(d),
+    })
+
+
+RECALL_ALL: list[dict] = []
+RECALL_PAGES = 4  # 모아보기가 비어 있는 첫 실행만 더 깊게 읽음
+
+
+def build_recall_archive(today: dt.date, top: list[dict], prev: list[dict], days: int = 31, fetch_max: int = 15) -> list[dict]:
+    """최근 한 달 리콜·무상수리 모아보기. 지난번 목록에 새로 잡힌 건을 더하고, 상세는 새 건만 조금씩 조회."""
+    since = (today - dt.timedelta(days=days)).isoformat()
+    iso = lambda d: d.isoformat() if isinstance(d, dt.date) else str(d)[:10]
+    arc = {}
+    for it in prev or []:
+        if isinstance(it, dict) and iso(it.get("date", "")) >= since:
+            arc[(it.get("src"), str(it.get("id")))] = {**it, "date": iso(it["date"])}
+    for it in RECALL_ALL + top:
+        if iso(it["date"]) < since:
+            continue
+        key = (it["src"], str(it["id"]))
+        old = arc.get(key, {})
+        arc[key] = {**old, **{k: v for k, v in it.items() if v not in ("", None)}, "date": iso(it["date"])}
+    items = sorted(arc.values(), key=lambda x: x["date"], reverse=True)
+    n, t0 = 0, time.time()
+    for it in items:
+        if it.get("detail") or n >= fetch_max or time.time() - t0 > 60:  # 리콜센터가 느릴 때 발행이 늦어지지 않게
+            continue
+        try:
+            fill_recall_detail(it); n += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("리콜 상세 실패 %s: %s", it.get("id"), e)
+    for it in items:
+        it.setdefault("date_label", it["date"].replace("-", "."))
+    log.info("리콜 모아보기 %d건 (상세 새로 조회 %d건)", len(items), n)
+    return items
 
 
 # ─────────────────────────── 4. 유가 (오피넷) ───────────────────────────
@@ -755,6 +795,17 @@ def build_weather_backup(now: dt.datetime) -> dict | None:
     except Exception as e:  # noqa: BLE001
         log.warning("예비 날씨도 실패: %s", e)
         return None
+
+
+def load_prev_archive() -> list:
+    base = (cfg("OG_URL") or "").rstrip("/")
+    if not base:
+        return []
+    try:
+        j = requests.get(f"{base}/data/recalls.json?t={int(time.time())}", timeout=10).json()
+        return j.get("items", []) if isinstance(j, dict) else []
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def load_last(today: dt.date) -> dict:
@@ -967,6 +1018,10 @@ def main() -> int:
         log.info("RSS 직접 수집으로 뉴스 구성")
         news = build_news(now, args.news, use_llm)
     auto_news = build_auto_news(now, args.auto_news)
+    global RECALL_PAGES
+    prev_archive = load_prev_archive()
+    if not prev_archive:
+        RECALL_PAGES = 10
     recalls = build_recalls(today, args.recalls)
     last = load_last(today)
     if not recalls and RECALL_FAILED and last.get("recalls"):
@@ -1026,6 +1081,13 @@ def main() -> int:
     (out.parent / "data" / "last.json").write_text(json.dumps({
         "date": today.isoformat(), "recalls": recalls,
         "weather": weather, "weather_date": today.isoformat() if weather else None}, ensure_ascii=False, default=str), encoding="utf-8")
+    try:
+        archive = build_recall_archive(today, [] if RECALL_FAILED else recalls, prev_archive)
+        (out.parent / "data" / "recalls.json").write_text(json.dumps({
+            "updated": dt.datetime.now(KST).isoformat(timespec="minutes"), "days": 31, "items": archive},
+            ensure_ascii=False, default=str), encoding="utf-8")
+    except Exception as e:  # noqa: BLE001
+        log.warning("리콜 모아보기 저장 실패: %s", e)
     (out.parent / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     log.info("완료 → %s (자동차뉴스 %d · 뉴스 %d · 리콜 %d · 공지 %d · 공구 %d · 증시 %s · 날씨 %s)", out, len(auto_news), len(news), len(recalls),
              len(notices), len(groupbuys), "O" if market else "X", "O" if weather else "X")
